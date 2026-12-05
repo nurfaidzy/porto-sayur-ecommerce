@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-canvas: #f7f7f7;
+  --color-surface: #ebebeb;
+  --color-ink: #0d2a1c;
+  --color-accent: #f6e016;
+  --color-mute: #3f4a43;
+  --color-line: #dedede;
+  --color-danger: #a3231a;
+
+  --font-sans: var(--font-host);
+  --font-display: var(--font-host);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-host), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 400;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* One entrance for the hero head, per the skill's motion rule. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility rise {
+  animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Hover layer: cards lift 2px, photographs zoom 1.02 inside the frame. */
+@utility lift {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@utility zoom {
+  transition: transform 260ms ease;
+
+  &:hover {
+    transform: scale(1.02);
+  }
+}
+
+@utility press {
+  transition: transform 100ms ease-out;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
