@@ -12,6 +12,8 @@ import { products, type Product } from "@/lib/products";
 
 type Items = Record<string, number>;
 
+const MAX_QTY = 99;
+
 type CartValue = {
   items: Items;
   lines: { product: Product; qty: number }[];
@@ -34,7 +36,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
 
   const add = useCallback((slug: string, qty = 1) => {
-    setItems((prev) => ({ ...prev, [slug]: (prev[slug] ?? 0) + qty }));
+    setItems((prev) => ({
+      ...prev,
+      [slug]: Math.min(MAX_QTY, (prev[slug] ?? 0) + qty),
+    }));
   }, []);
 
   const inc = useCallback((slug: string) => add(slug, 1), [add]);

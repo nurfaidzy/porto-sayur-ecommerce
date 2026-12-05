@@ -6,7 +6,12 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { formatPrice, products as allProducts, type Product } from "@/lib/products";
 import { site } from "@/lib/site";
 import { useCart } from "@/components/cart";
-import { ProductDialog } from "@/components/product-dialog";
+import dynamic from "next/dynamic";
+
+const ProductDialog = dynamic(
+  () => import("@/components/product-dialog").then((module) => module.ProductDialog),
+  { ssr: false },
+);
 
 const categories = ["Semua", "Sayur hijau", "Umbi & akar", "Buah sayur", "Bumbu dapur"] as const;
 type Category = (typeof categories)[number];
@@ -98,7 +103,7 @@ export function Shop() {
               id="urutkan"
               value={sort}
               onChange={(event) => setSort(event.target.value as Sort)}
-              className="mt-1 h-11 w-full rounded-md border border-line bg-white px-3 text-base outline-none focus:border-ink"
+              className="mt-1 h-11 w-full rounded-md border border-line-strong bg-white px-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
               <option value="nama">Nama A–Z</option>
               <option value="murah">Harga terendah</option>
@@ -120,10 +125,10 @@ export function Shop() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setCategory(item)}
-                className={`inline-flex min-h-11 items-center rounded-md border px-3 text-sm transition-colors ${
+                className={`inline-flex min-h-11 items-center rounded-md border px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
                   active
                     ? "border-ink bg-ink text-canvas"
-                    : "border-line bg-canvas text-ink hover:border-ink"
+                    : "border-line-strong bg-canvas text-ink hover:border-ink"
                 }`}
               >
                 {item}
@@ -132,22 +137,26 @@ export function Shop() {
           })}
         </div>
 
-        <p className="mt-4 text-sm text-mute" aria-live="polite">
-          {visible.length} dari {allProducts.length} sayur
-          {query.trim() ? ` untuk “${query.trim()}”` : ""}
-        </p>
+        {!empty ? (
+          <p className="mt-4 text-sm text-mute" aria-live="polite">
+            {visible.length} sayur
+            {query.trim() ? ` untuk “${query.trim()}”` : ""}
+          </p>
+        ) : null}
       </div>
 
       {empty ? (
         <div className="mt-6 rounded-md border border-line px-6 py-10 text-center">
-          <p className="font-medium">Tidak ada sayur yang cocok.</p>
-          <p className="mt-1 text-sm text-mute">Coba kata lain, atau lihat semua sayur hari ini.</p>
+          <p className="font-medium">
+            {query.trim() ? `Tidak ada hasil untuk “${query.trim()}”.` : "Tidak ada sayur di kategori ini."}
+          </p>
+          <p className="mt-1 text-sm text-mute">Coba nama lain, atau hapus filter.</p>
           <button
             type="button"
             onClick={resetFilters}
             className="mt-5 inline-flex min-h-11 items-center rounded-md bg-ink px-4 text-sm font-medium text-canvas"
           >
-            Lihat semua sayur
+            Hapus filter
           </button>
         </div>
       ) : (
@@ -162,7 +171,7 @@ export function Shop() {
                     type="button"
                     onClick={() => setSelected(product)}
                     aria-label={`Lihat detail ${product.name}`}
-                    className="block w-full"
+                    className="block w-full focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink"
                   >
                     <Image
                       src={product.image}
@@ -228,8 +237,9 @@ export function Shop() {
                           <button
                             type="button"
                             onClick={() => cart.inc(product.slug)}
-                            aria-label={`Tambah ${product.name}`}
-                            className="grid size-11 place-items-center rounded-full bg-ink text-base leading-none text-canvas focus-visible:ring-2 focus-visible:ring-canvas focus-visible:ring-inset focus-visible:outline-none"
+                            disabled={qty >= 99}
+                            aria-label={qty >= 99 ? `Jumlah ${product.name} sudah maksimal` : `Tambah ${product.name}`}
+                            className="grid size-11 place-items-center rounded-full bg-ink text-base leading-none text-canvas focus-visible:ring-2 focus-visible:ring-canvas focus-visible:ring-inset focus-visible:outline-none disabled:opacity-40"
                           >
                             +
                           </button>
@@ -264,7 +274,7 @@ export function Shop() {
       )}
 
       <AnimatePresence>
-        {cart.count > 0 ? (
+        {cart.count > 0 && !cart.isOpen ? (
           <motion.div
             key="tray"
             initial={{ y: 96, opacity: 0 }}
@@ -274,9 +284,12 @@ export function Shop() {
             className="fixed inset-x-0 bottom-0 z-50 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8"
           >
             <div className="mx-auto flex max-w-[1280px] items-center gap-3 rounded-lg bg-ink p-3 text-canvas sm:gap-4 sm:p-4">
+              <p className="sr-only" aria-live="polite">
+                {cart.count} item, perkiraan total {formatPrice(cart.total)}. {note}.
+              </p>
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-accent">{note}</p>
-                <p className="mt-1 text-xs text-canvas/70">{cart.count} item</p>
+                <p className="mt-1 text-xs text-canvas/70">{cart.count} item · subtotal</p>
                 <p className="font-display text-xl font-medium tabular-nums">
                   {formatPrice(cart.total)}
                 </p>
@@ -286,7 +299,7 @@ export function Shop() {
                 onClick={cart.openCart}
                 className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md bg-accent px-3 text-sm font-medium text-ink transition-transform active:scale-[0.97] sm:px-4"
               >
-                Lihat pesanan
+                Lihat keranjang
               </button>
             </div>
           </motion.div>

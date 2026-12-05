@@ -1,6 +1,5 @@
 # Photo credits — Wikimedia Commons
 
-- `hero.jpg` — User:Dave souza — [Gourock_greengrocers_ext.jpg](https://commons.wikimedia.org/wiki/File:Gourock_greengrocers_ext.jpg) (CC BY-SA 2.5)
 - `bayam.jpg` (Spinach leaves.jpg) — Nillerdk — [Spinach_leaves.jpg](https://commons.wikimedia.org/wiki/File:Spinach_leaves.jpg) (CC BY 3.0)
 - `kangkung.jpg` — Steffen Bauer (www.saatpilot.de) — [Ipomoea aquatica (water spinach), harvested stems and leaves (SaatPilot).jpg](https://commons.wikimedia.org/wiki/File:Ipomoea_aquatica_(water_spinach),_harvested_stems_and_leaves_(SaatPilot).jpg) (CC BY 4.0)
 - `wortel.jpg` — Evan-Amos — [Vegetable-Carrot-Bundle-wStalks.jpg](https://commons.wikimedia.org/wiki/File:Vegetable-Carrot-Bundle-wStalks.jpg) (Public domain)

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { CartProvider } from "@/components/cart";
+import { StructuredData } from "@/components/structured-data";
 import { CartSheet } from "@/components/cart-sheet";
 import { Faq } from "@/components/faq";
 import { Shop } from "@/components/shop";
@@ -25,9 +26,9 @@ const steps = [
 ];
 
 const ongkir = [
-  { area: "Sampai 3 km", fee: "Rp4.000" },
-  { area: "3–6 km", fee: "Rp7.000" },
-  { area: "Di atas 6 km", fee: "Rp10.000" },
+  { area: "Sampai 3 km", fee: formatPrice(4_000) },
+  { area: "3–6 km", fee: formatPrice(7_000) },
+  { area: "Di atas 6 km", fee: formatPrice(10_000) },
 ];
 
 const faq = [
@@ -41,7 +42,11 @@ const faq = [
   },
   {
     q: "Pembayarannya bagaimana?",
-    a: "Transfer bank, QRIS, atau COD di area dekat. Tidak ada pembayaran di muka untuk pelanggan baru.",
+    a: "Bayar setelah berat dan total kamu setujui: transfer bank, QRIS, atau COD di area dekat.",
+  },
+  {
+    q: "Kalau beratnya beda dari perkiraan?",
+    a: "Kami sebutkan selisihnya sebelum antar. Tidak ada yang dikirim tanpa persetujuanmu.",
   },
   {
     q: "Ada minimum order?",
@@ -62,17 +67,17 @@ export default function Home() {
       <SiteHeader />
 
       <main>
-        <section>
+        <section className="md:flex md:min-h-[calc(100svh-4rem)] md:flex-col">
           <div className="mx-auto max-w-[1280px] px-5 pt-12 sm:px-8 lg:pt-16">
-            <div className="rise grid gap-8 lg:grid-cols-12 lg:items-end">
+            <div className="rise grid gap-8 lg:grid-cols-12 lg:items-start">
               <h1 className="font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.02] font-normal tracking-[-0.035em] text-balance lg:col-span-7">
                 Sayur segar untuk dapur Jogja
               </h1>
 
               <div className="lg:col-span-4 lg:col-start-9">
                 <p className="text-xl leading-snug text-mute">
-                  Dipetik 04.30 dari kebun Sleman dan Jogja, ditimbang di depanmu, diantar
-                  hari yang sama. Sayur mulai Rp5.000.
+                  Sayur dari kebun Sleman dan Jogja, dipetik 04.30, diantar hari yang sama
+                  untuk pesanan sebelum 14.00. Mulai Rp5.000.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-3">
                   <a
@@ -95,23 +100,24 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="mt-10 lg:mt-14">
+          <div className="mt-10 lg:mt-14 md:mt-auto">
             <Image
-              src="/images/kangkung.jpg"
+              src="/images/kangkung-1600.webp"
               alt="Kangkung segar yang baru dipetik dan diikat"
-              width={1600}
-              height={900}
+              width={1200}
+              height={659}
               priority
-              className="h-[44vw] max-h-[520px] min-h-[240px] w-full object-cover"
+              fetchPriority="high"
+              className="h-[44vw] max-h-[520px] min-h-[240px] w-full object-cover md:h-[clamp(260px,52svh,560px)]"
               sizes="100vw"
             />
           </div>
         </section>
 
-        <section id="sayur" className="scroll-mt-16 border-t border-line">
+        <section id="sayur" className="scroll-mt-[4.5rem] border-t border-line">
           <div className="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 lg:py-24">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h2 className="font-display text-3xl font-normal tracking-[-0.03em] sm:text-4xl">
+              <h2 className="font-display text-3xl font-medium tracking-[-0.03em] sm:text-4xl">
                 Sayur hari ini
               </h2>
               <p className="text-sm text-mute">Stok terbatas, dipetik pagi ini.</p>
@@ -138,42 +144,18 @@ export default function Home() {
 
         <section className="border-t border-line">
           <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-16 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:py-24">
-            <div className="overflow-hidden rounded-md lg:col-span-7">
-              <Image
-                src="/images/wortel.jpg"
-                alt="Bonggol wortel segar dengan daun, dipegang tangan"
-                width={1200}
-                height={900}
-                className="zoom aspect-[4/3] w-full object-cover"
-                sizes="(min-width: 1024px) 58vw, 90vw"
-              />
-            </div>
-            <div className="self-center lg:col-span-5">
-              <h2 className="font-display text-3xl font-normal tracking-[-0.03em] sm:text-4xl">
-                Berat dulu, baru bayar
-              </h2>
-              <p className="mt-4 max-w-sm leading-relaxed text-mute">
-                Sebelum dibungkus, kamu terima foto dan berat asli dari timbangan, lalu
-                total bayar dikirim setelah itu, bukan sebelumnya.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="border-t border-line">
-          <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-16 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:py-24">
             <div className="order-2 self-center lg:order-1 lg:col-span-5">
-              <h2 className="font-display text-3xl font-normal tracking-[-0.03em] sm:text-4xl">
-                Dipetik pagi, diantar sore
+              <h2 className="font-display text-3xl font-medium tracking-[-0.03em] sm:text-4xl">
+                Antar hari yang sama
               </h2>
               <p className="mt-4 max-w-sm leading-relaxed text-mute">
-                Sayur dipesan dari kebun pada 04.30 dan diantar dengan motor sendiri, jadi
-                pesanan sebelum 14.00 tiba hari yang sama di Sleman dan Kota Jogja.
+                Sayur dipetik tim kami di kebun Sleman pada 04.30, lalu diantar dengan
+                motor sendiri. Pesanan sebelum 14.00 tiba hari itu juga.
               </p>
             </div>
             <div className="order-1 overflow-hidden rounded-md lg:order-2 lg:col-span-7">
               <Image
-                src="/images/bayam.jpg"
+                src="/images/bayam-900.webp"
                 alt="Bayam hijau yang baru dipetik"
                 width={1200}
                 height={900}
@@ -184,15 +166,15 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="ongkir" className="scroll-mt-16 border-t border-line">
+        <section id="ongkir" className="scroll-mt-[4.5rem] border-t border-line bg-surface">
           <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-16 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:py-24">
             <div className="lg:col-span-5">
-              <h2 className="font-display text-3xl font-normal tracking-[-0.03em] sm:text-4xl">
+              <h2 className="font-display text-3xl font-medium tracking-[-0.03em] sm:text-4xl">
                 Antar ke mana
               </h2>
               <p className="mt-4 max-w-sm text-sm leading-relaxed text-mute">
-                Pesan sebelum 14.00 tiba hari yang sama. Lewat dari itu, pagi berikutnya.
-                Gratis ongkir di atas {formatPrice(site.freeShipping)}.
+                Gratis ongkir mulai {formatPrice(site.freeShipping)}. Lewat 14.00, kirim
+                pagi berikutnya.
               </p>
             </div>
 
@@ -207,15 +189,26 @@ export default function Home() {
                 </div>
               ))}
               <p className="mt-4 text-sm text-mute">
-                Minimum order {formatPrice(site.minOrder)} sebelum ongkir.
+                Minimum {formatPrice(site.minOrder)} sebelum ongkir.
               </p>
+              <ul className="mt-6 space-y-2 border-t border-line pt-4 text-sm text-mute">
+                <li>Foto dan berat asli dikirim sebelum dibungkus.</li>
+                <li>Pengganti hanya dikirim setelah kamu setuju.</li>
+                <li>Bayar setelah total jelas: transfer, QRIS, atau COD.</li>
+              </ul>
             </dl>
           </div>
         </section>
 
-        <section id="cara-pesan" className="scroll-mt-16 border-t border-line">
+        <section id="cara-pesan" className="scroll-mt-[4.5rem] border-t border-line">
           <div className="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 lg:py-24">
-            <ol className="grid gap-8 sm:grid-cols-3">
+            <h2 className="font-display text-3xl font-medium tracking-[-0.03em] sm:text-4xl">
+              Cara pesan
+            </h2>
+            <p className="mt-3 max-w-md text-sm text-mute">
+              Tiga langkah, tanpa aplikasi dan tanpa bayar di muka.
+            </p>
+            <ol className="mt-8 grid gap-8 sm:grid-cols-3">
               {steps.map((step, index) => (
                 <li key={step.title}>
                   <span className="text-sm font-medium text-mute">
@@ -229,37 +222,9 @@ export default function Home() {
           </div>
         </section>
 
-        <section aria-labelledby="yang-diterima" className="border-t border-line">
-          <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-16 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:py-24">
-            <div className="lg:col-span-5">
-              <h2
-                id="yang-diterima"
-                className="font-display text-3xl font-normal tracking-[-0.03em] sm:text-4xl"
-              >
-                Yang kamu terima
-              </h2>
-              <p className="mt-4 max-w-sm text-sm leading-relaxed text-mute">
-                Tiga hal ini selalu terjadi sebelum kita kirim.
-              </p>
-            </div>
-
-            <ul className="lg:col-span-6 lg:col-start-7">
-              {[
-                "Foto dan berat asli dari timbangan, sebelum dibungkus.",
-                "Pengganti hanya dikirim setelah kamu setuju.",
-                "Total bayar jelas dulu, baru bayar. Transfer, QRIS, atau COD.",
-              ].map((item) => (
-                <li key={item} className="border-b border-line py-4 text-base leading-snug">
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section id="faq" className="scroll-mt-16 border-t border-line">
-          <div className="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 lg:py-24">
-            <h2 className="font-display text-3xl font-normal tracking-[-0.03em] sm:text-4xl">
+        <section id="faq" className="scroll-mt-[4.5rem] border-t border-line">
+          <div className="mx-auto max-w-3xl px-5 py-16 sm:px-8 lg:py-24">
+            <h2 className="font-display text-3xl font-medium tracking-[-0.03em] sm:text-4xl">
               Pertanyaan umum
             </h2>
 
@@ -311,6 +276,7 @@ export default function Home() {
         </footer>
       </div>
       <CartSheet />
+      <StructuredData faq={faq} />
     </CartProvider>
   );
 }

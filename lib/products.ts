@@ -5,6 +5,7 @@ export type Product = {
   price: number;
   note: string;
   image: string;
+  thumb: string;
   alt: string;
   badge?: string;
   category: "Sayur hijau" | "Umbi & akar" | "Buah sayur" | "Bumbu dapur";
@@ -18,7 +19,8 @@ export const products: Product[] = [
     price: 5000,
     note: "Daun tebal, batang muda",
     category: "Sayur hijau",
-    image: "/images/bayam.jpg",
+    image: "/images/bayam-900.webp",
+    thumb: "/images/bayam-200.webp",
     alt: "Seikat bayam hijau segar",
     badge: "Paling dicari",
   },
@@ -29,7 +31,8 @@ export const products: Product[] = [
     price: 6000,
     note: "Dipetik pagi, masih renyah",
     category: "Sayur hijau",
-    image: "/images/kangkung.jpg",
+    image: "/images/kangkung-900.webp",
+    thumb: "/images/kangkung-200.webp",
     alt: "Tumpukan ikat kangkung segar",
   },
   {
@@ -39,7 +42,8 @@ export const products: Product[] = [
     price: 12000,
     note: "Manis, cocok untuk sup",
     category: "Umbi & akar",
-    image: "/images/wortel.jpg",
+    image: "/images/wortel-900.webp",
+    thumb: "/images/wortel-200.webp",
     alt: "Bonggol wortel oranye dengan daun",
   },
   {
@@ -49,7 +53,8 @@ export const products: Product[] = [
     price: 15000,
     note: "Matang pohon, tidak asam",
     category: "Buah sayur",
-    image: "/images/tomat.jpg",
+    image: "/images/tomat-900.webp",
+    thumb: "/images/tomat-200.webp",
     alt: "Tomat merah matang dengan tangkai",
   },
   {
@@ -59,7 +64,8 @@ export const products: Product[] = [
     price: 8000,
     note: "Merah & kuning, pedasnya beda",
     category: "Bumbu dapur",
-    image: "/images/cabai.jpg",
+    image: "/images/cabai-900.webp",
+    thumb: "/images/cabai-200.webp",
     alt: "Cabai rawit merah dan kuning",
   },
   {
@@ -69,7 +75,8 @@ export const products: Product[] = [
     price: 7000,
     note: "Kering, mudah dikupas",
     category: "Bumbu dapur",
-    image: "/images/bawang-merah.jpg",
+    image: "/images/bawang-merah-900.webp",
+    thumb: "/images/bawang-merah-200.webp",
     alt: "Bawang merah utuh di latar putih",
   },
   {
@@ -79,7 +86,8 @@ export const products: Product[] = [
     price: 14000,
     note: "Padat, kuntum rapat",
     category: "Sayur hijau",
-    image: "/images/brokoli.jpg",
+    image: "/images/brokoli-900.webp",
+    thumb: "/images/brokoli-200.webp",
     alt: "Dua bonggol brokoli hijau",
   },
   {
@@ -89,7 +97,8 @@ export const products: Product[] = [
     price: 10000,
     note: "Tipis kulit, banyak air",
     category: "Buah sayur",
-    image: "/images/timun.jpg",
+    image: "/images/timun-900.webp",
+    thumb: "/images/timun-200.webp",
     alt: "Mentimun hijau panjang",
   },
 ];

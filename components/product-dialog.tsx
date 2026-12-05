@@ -5,6 +5,7 @@ import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { formatPrice, type Product } from "@/lib/products";
 import { useCart } from "@/components/cart";
+import { useFocusTrap } from "@/components/use-focus-trap";
 
 export function ProductDialog({
   product,
@@ -55,24 +56,22 @@ function ProductDetail({
 }) {
   const cart = useCart();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const [qty, setQty] = useState(1);
+
+  useFocusTrap(panelRef, true, onClose);
 
   useEffect(() => {
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = previous;
-      document.removeEventListener("keydown", onKey);
     };
-  }, [onClose]);
+  }, []);
 
   return (
     <motion.div
+      ref={panelRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="product-title"
@@ -80,9 +79,9 @@ function ProductDetail({
       animate={{ y: 0, scale: 1, opacity: 1 }}
       exit={{ y: reduce ? 0 : 24, scale: reduce ? 1 : 0.98, opacity: 0 }}
       transition={reduce ? { duration: 0 } : { type: "spring", bounce: 0, duration: 0.32 }}
-      className="relative m-0 w-full max-w-lg overflow-hidden rounded-t-xl border border-line bg-canvas sm:m-6 sm:rounded-lg"
+      className="relative m-0 max-h-[calc(100dvh-1rem)] w-full max-w-lg overflow-y-auto rounded-t-xl border border-line bg-canvas sm:m-6 sm:max-h-[calc(100dvh-3rem)] sm:rounded-lg"
     >
-      <div className="flex items-start justify-between gap-4 px-5 pt-4">
+      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-canvas px-5 py-3">
         <div>
           <h2 id="product-title" className="font-display text-2xl font-medium tracking-[-0.02em]">
             {product.name}
@@ -94,13 +93,13 @@ function ProductDetail({
           type="button"
           onClick={onClose}
           aria-label="Tutup detail sayur"
-          className="grid size-11 shrink-0 place-items-center rounded-md border border-line text-lg leading-none transition-colors hover:border-ink"
+          className="grid size-11 shrink-0 place-items-center rounded-md border border-line-strong text-lg leading-none transition-colors hover:border-ink"
         >
           ×
         </button>
       </div>
 
-      <div className="mt-4">
+      <div>
         <Image
           src={product.image}
           alt={product.alt}
@@ -126,7 +125,7 @@ function ProductDetail({
               type="button"
               onClick={() => setQty((value) => Math.max(1, value - 1))}
               aria-label={`Kurangi jumlah ${product.name}`}
-              className="grid size-11 place-items-center rounded-md border border-line text-lg leading-none hover:border-ink"
+              className="grid size-11 place-items-center rounded-md border border-line-strong text-lg leading-none hover:border-ink"
             >
               −
             </button>
@@ -134,8 +133,9 @@ function ProductDetail({
             <button
               type="button"
               onClick={() => setQty((value) => Math.min(99, value + 1))}
-              aria-label={`Tambah jumlah ${product.name}`}
-              className="grid size-11 place-items-center rounded-md border border-line text-lg leading-none hover:border-ink"
+              disabled={qty >= 99}
+              aria-label={qty >= 99 ? "Jumlah sudah maksimal" : `Tambah jumlah ${product.name}`}
+              className="grid size-11 place-items-center rounded-md border border-line-strong text-lg leading-none hover:border-ink disabled:opacity-40"
             >
               +
             </button>
