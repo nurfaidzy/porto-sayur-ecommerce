@@ -32,8 +32,9 @@ export function CartSheet() {
   const [errors, setErrors] = useState<Errors>({});
   const [waHref, setWaHref] = useState("");
 
-  const fee = cart.total >= site.freeShipping ? 0 : (area?.fee ?? 0);
-  const grandTotal = cart.total + fee;
+  const freeShipping = cart.total >= site.freeShipping;
+  const fee = freeShipping ? 0 : (area?.fee ?? null);
+  const grandTotal = cart.total + (fee ?? 0);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -66,7 +67,7 @@ export function CartSheet() {
       ...cart.lines.map(({ product, qty }) => `- ${product.name} ${qty} × ${product.unit}`),
       "",
       `Subtotal: ${formatPrice(cart.total)}`,
-      `Ongkir (${area!.label}): ${fee === 0 ? "gratis" : formatPrice(fee)}`,
+      `Ongkir (${area!.label}): ${fee === 0 ? "gratis" : formatPrice(fee ?? 0)}`,
       `Total: ${formatPrice(grandTotal)}`,
       "",
       `Nama: ${name.trim()}`,
@@ -215,6 +216,18 @@ export function CartSheet() {
 
               {step === "checkout" ? (
                 <form id="checkout" onSubmit={submit} noValidate>
+                  <div className="mb-4 flex items-center justify-between gap-3 rounded-md border border-line px-3 py-2">
+                    <p className="text-sm">
+                      {cart.count} item · <span className="tabular-nums">{formatPrice(cart.total)}</span>
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setStep("cart")}
+                      className="inline-flex min-h-9 items-center text-sm text-mute underline underline-offset-4 hover:text-ink"
+                    >
+                      Ubah pesanan
+                    </button>
+                  </div>
                   <p className="mb-4 text-sm text-mute">Isi semua kolom, kecuali catatan.</p>
                   <div className="space-y-4">
                     <Field label="Nama penerima" error={errors.name} htmlFor="name">
@@ -278,7 +291,7 @@ export function CartSheet() {
                               {option.label}
                             </span>
                             <span className="tabular-nums text-mute">
-                              {cart.total >= site.freeShipping ? "gratis" : formatPrice(option.fee)}
+                              {freeShipping ? "gratis" : formatPrice(option.fee)}
                             </span>
                           </label>
                         ))}
@@ -369,7 +382,7 @@ export function CartSheet() {
                   <div className="flex justify-between gap-4">
                     <dt className="text-mute">Ongkir</dt>
                     <dd className="tabular-nums">
-                      {fee === 0 ? "Gratis" : area ? formatPrice(fee) : "Pilih area"}
+                      {fee === null ? "Pilih area" : fee === 0 ? "Gratis" : formatPrice(fee)}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4 border-t border-line pt-2 text-base font-medium">
@@ -377,23 +390,14 @@ export function CartSheet() {
                     <dd className="tabular-nums">{formatPrice(grandTotal)}</dd>
                   </div>
                 </dl>
-                <div className="mt-3 flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setStep("cart")}
-                    className="inline-flex min-h-11 items-center justify-center rounded-md border border-line px-4 text-sm"
-                  >
-                    Kembali
-                  </button>
-                  <button
-                    type="submit"
-                    form="checkout"
-                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm font-medium text-canvas"
-                  >
-                    <WhatsAppIcon className="size-4" />
-                    Kirim via WhatsApp
-                  </button>
-                </div>
+                <button
+                  type="submit"
+                  form="checkout"
+                  className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm font-medium text-canvas"
+                >
+                  <WhatsAppIcon className="size-4" />
+                  Kirim via WhatsApp
+                </button>
               </div>
             ) : null}
           </motion.div>

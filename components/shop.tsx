@@ -68,14 +68,26 @@ export function Shop() {
             <label htmlFor="cari-sayur" className="text-sm font-medium">
               Cari sayur
             </label>
-            <input
-              id="cari-sayur"
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Bayam, wortel, cabai…"
-              className="mt-1 h-11 w-full rounded-md border border-line bg-white px-3 text-base outline-none placeholder:text-mute focus:border-ink"
-            />
+            <div className="relative mt-1">
+              <input
+                id="cari-sayur"
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Bayam, wortel, cabai…"
+                className="h-11 w-full rounded-md border border-line bg-white px-3 pr-12 text-base outline-none placeholder:text-mute focus:border-ink [&::-webkit-search-cancel-button]:hidden"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Hapus pencarian"
+                  className="absolute top-0 right-0 grid h-11 w-11 place-items-center rounded-md text-lg leading-none text-mute hover:text-ink"
+                >
+                  ×
+                </button>
+              ) : null}
+            </div>
           </div>
 
           <div className="w-full sm:w-44">
@@ -227,8 +239,8 @@ export function Shop() {
                   </div>
                 </div>
 
-                <div className="mt-3 flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
-                  <h3 className="min-w-0 text-base font-semibold">
+                <div className="mt-3">
+                  <h3 className="min-w-0 text-base font-medium">
                     <button
                       type="button"
                       onClick={() => setSelected(product)}
@@ -237,10 +249,13 @@ export function Shop() {
                       {product.name}
                     </button>
                   </h3>
-                  <p className="shrink-0 text-sm font-medium tabular-nums" data-assumed>
-                    {formatPrice(product.price)}
-                    <span className="font-normal text-mute">/{shortUnit}</span>
-                  </p>
+                  <div className="mt-1 flex items-baseline gap-2">
+                    <span aria-hidden="true" className="min-w-4 flex-1 border-b border-dotted border-line" />
+                    <p className="shrink-0 text-sm font-medium tabular-nums" data-assumed>
+                      {formatPrice(product.price)}
+                      <span className="font-normal text-mute">/{shortUnit}</span>
+                    </p>
+                  </div>
                 </div>
               </li>
             );

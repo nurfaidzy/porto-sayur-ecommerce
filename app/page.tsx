@@ -71,8 +71,8 @@ export default function Home() {
 
               <div className="lg:col-span-4 lg:col-start-9">
                 <p className="text-xl leading-snug text-mute">
-                  Dipetik 04.30 dari kebun Sleman dan Jogja. Ditimbang di depanmu, diantar
-                  hari yang sama.
+                  Dipetik 04.30 dari kebun Sleman dan Jogja, ditimbang di depanmu, diantar
+                  hari yang sama. Sayur mulai Rp5.000.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-3">
                   <a
