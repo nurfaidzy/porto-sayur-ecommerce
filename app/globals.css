@@ -192,6 +192,46 @@
   }
 }
 
+/* Cinematic section handoff: proximity snapping keeps long catalogue
+   sections readable while making every boundary settle cleanly. */
+html.cinematic-scroll {
+  scroll-padding-top: 7.5rem;
+}
+
+html.cinematic-scroll main > section {
+  scroll-margin-top: 0;
+}
+
+html.cinematic-scroll .cinematic-section {
+  transition:
+    opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.cinematic-ready .cinematic-section:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+@media (max-width: 767px) {
+  html.cinematic-scroll {
+    scroll-padding-top: 11.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.cinematic-scroll {
+    scroll-padding-top: 0;
+  }
+
+  html.cinematic-ready .cinematic-section,
+  html.cinematic-ready .cinematic-section:not(.is-visible) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 :root {
   --background: #ffffff;
   --foreground: #10241c;

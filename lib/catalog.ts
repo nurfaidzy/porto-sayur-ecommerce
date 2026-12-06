@@ -14,10 +14,6 @@ export type Seller = {
   city: string;
   covers: string[];
   distanceKm: number;
-  verified: boolean;
-  since: number;
-  rating: number;
-  reviews: number;
   story: string;
   schedule: string;
   image: string;
@@ -33,7 +29,6 @@ export type DeliveryOption = {
 
 export type Product = {
   id: string;
-  slug: string;
   name: string;
   category: CategoryId;
   sellerId: string;
@@ -44,7 +39,6 @@ export type Product = {
   image: string;
   thumb: string;
   note: string;
-  badge?: string;
   sponsored?: boolean;
   bundle?: string[];
   pairsWith?: string[];
@@ -56,7 +50,11 @@ export const locations: Location[] = [
   { id: "yogyakarta", label: "Kota Yogyakarta" },
 ];
 
-export const categories: { id: CategoryId | "semua"; label: string; image: string }[] = [
+export const categories: {
+  id: CategoryId | "semua";
+  label: string;
+  image: string;
+}[] = [
   { id: "semua", label: "Semua", image: "/images/bayam-900.webp" },
   { id: "sayur", label: "Sayur & buah", image: "/images/tomat-900.webp" },
   { id: "bumbu", label: "Bumbu dapur", image: "/images/cabai-900.webp" },
@@ -74,10 +72,6 @@ export const sellers: Seller[] = [
     city: "Sleman",
     covers: ["sleman"],
     distanceKm: 2.4,
-    verified: true,
-    since: 2018,
-    rating: 4.8,
-    reviews: 126,
     story:
       "Sayur daun ditanam di bedeng dekat Sungai Code. Dipetik mulai 04.30, diikat setelah ditimbang.",
     schedule: "Panen Senin–Sabtu, 04.30",
@@ -93,10 +87,6 @@ export const sellers: Seller[] = [
     city: "Sleman",
     covers: ["sleman", "yogyakarta"],
     distanceKm: 5.1,
-    verified: true,
-    since: 2016,
-    rating: 4.7,
-    reviews: 214,
     story:
       "Dua belas petani di Godean menggabungkan hasil panen supaya stok lebih stabil dan harga tetap wajar.",
     schedule: "Panen setiap hari, kirim pagi",
@@ -112,10 +102,6 @@ export const sellers: Seller[] = [
     city: "Sleman",
     covers: ["sleman", "yogyakarta"],
     distanceKm: 3.8,
-    verified: true,
-    since: 2020,
-    rating: 4.9,
-    reviews: 98,
     story:
       "Cabai dan bawang dijemur di halaman rumah. Pembeli boleh minta foto sebelum dibungkus.",
     schedule: "Panen Selasa & Jumat",
@@ -131,10 +117,6 @@ export const sellers: Seller[] = [
     city: "Sleman",
     covers: ["sleman"],
     distanceKm: 9.3,
-    verified: true,
-    since: 2015,
-    rating: 4.6,
-    reviews: 77,
     story:
       "Brokoli dan timun tumbuh di lereng Merapi. Pengiriman pagi supaya sampai sebelum siang.",
     schedule: "Panen Senin, Rabu, Jumat",
@@ -150,10 +132,6 @@ export const sellers: Seller[] = [
     city: "Kota Yogyakarta",
     covers: ["sleman", "yogyakarta"],
     distanceKm: 4.2,
-    verified: true,
-    since: 2019,
-    rating: 4.8,
-    reviews: 163,
     story:
       "Alat dapur dipilih satu per satu: pisau yang bisa diasah, talenan kayu keras, bukan lapisan tipis.",
     schedule: "Buka setiap hari, 08.00–19.00",
@@ -169,10 +147,6 @@ export const sellers: Seller[] = [
     city: "Kota Yogyakarta",
     covers: ["sleman", "yogyakarta"],
     distanceKm: 6.7,
-    verified: true,
-    since: 2021,
-    rating: 4.7,
-    reviews: 61,
     story:
       "Wajan besi dan wadah kaca untuk dapur kecil. Bisa tanya ukuran sebelum pesan.",
     schedule: "Buka Selasa–Minggu, 09.00–18.00",
@@ -188,10 +162,6 @@ export const sellers: Seller[] = [
     city: "Sleman",
     covers: ["sleman", "yogyakarta"],
     distanceKm: 7.1,
-    verified: true,
-    since: 2017,
-    rating: 4.8,
-    reviews: 84,
     story:
       "Bedeng sayur di Berbah ditanam bergilir supaya panen tidak menumpuk. Kentang dan buncis dipetik pagi, lalu ditimbang di teras.",
     schedule: "Panen Senin–Sabtu, 04.30",
@@ -207,10 +177,6 @@ export const sellers: Seller[] = [
     city: "Sleman",
     covers: ["sleman", "yogyakarta"],
     distanceKm: 3.6,
-    verified: true,
-    since: 2020,
-    rating: 4.7,
-    reviews: 52,
     story:
       "Bumbu basah dibeli dari petani sekitar Depok dan disimpan di wadah kecil supaya tetap segar. Bisa minta jumlah sesuai resep.",
     schedule: "Buka setiap hari, 07.00–18.00",
@@ -222,7 +188,6 @@ export const sellers: Seller[] = [
 export const products: Product[] = [
   {
     id: "bayam",
-    slug: "bayam-hijau",
     name: "Bayam hijau",
     category: "sayur",
     sellerId: "sutrisno",
@@ -234,11 +199,9 @@ export const products: Product[] = [
     note: "Daun tebal, batang muda. Cukup untuk 2–3 porsi.",
     pairsWith: ["bawang-putih", "cabai"],
     flash: { price: 4200, stockLeft: 12, stockTotal: 30 },
-    badge: "Paling dicari",
   },
   {
     id: "kangkung",
-    slug: "kangkung",
     name: "Kangkung",
     category: "sayur",
     sellerId: "sutrisno",
@@ -251,7 +214,6 @@ export const products: Product[] = [
   },
   {
     id: "tomat",
-    slug: "tomat-apel",
     name: "Tomat apel",
     category: "sayur",
     sellerId: "sutrisno",
@@ -264,7 +226,6 @@ export const products: Product[] = [
   },
   {
     id: "wortel",
-    slug: "wortel-lokal",
     name: "Wortel lokal",
     category: "sayur",
     sellerId: "sumber-rejeki",
@@ -277,7 +238,6 @@ export const products: Product[] = [
   },
   {
     id: "brokoli",
-    slug: "brokoli",
     name: "Brokoli",
     category: "sayur",
     sellerId: "bambang",
@@ -290,7 +250,6 @@ export const products: Product[] = [
   },
   {
     id: "timun",
-    slug: "timun-lokal",
     name: "Timun lokal",
     category: "sayur",
     sellerId: "bambang",
@@ -305,7 +264,6 @@ export const products: Product[] = [
   },
   {
     id: "cabai",
-    slug: "cabai-rawit",
     name: "Cabai rawit",
     category: "bumbu",
     sellerId: "tuminah",
@@ -320,7 +278,6 @@ export const products: Product[] = [
   },
   {
     id: "bawang",
-    slug: "bawang-merah",
     name: "Bawang merah",
     category: "bumbu",
     sellerId: "tuminah",
@@ -333,7 +290,6 @@ export const products: Product[] = [
   },
   {
     id: "paket-sop",
-    slug: "paket-sop",
     name: "Paket sop",
     category: "paket",
     sellerId: "sumber-rejeki",
@@ -346,12 +302,10 @@ export const products: Product[] = [
     note: "Wortel, kentang, buncis, daun bawang.",
     pairsWith: ["bawang-putih", "daun-bawang"],
     bundle: ["wortel", "kentang", "buncis", "daun-bawang"],
-    badge: "Hemat 5.000",
     flash: { price: 22000, stockLeft: 5, stockTotal: 15 },
   },
   {
     id: "paket-tumis",
-    slug: "paket-tumis",
     name: "Paket tumis",
     category: "paket",
     sellerId: "sumber-rejeki",
@@ -366,7 +320,6 @@ export const products: Product[] = [
   },
   {
     id: "paket-capcay",
-    slug: "paket-capcay",
     name: "Paket capcay",
     category: "paket",
     sellerId: "sumber-rejeki",
@@ -381,7 +334,6 @@ export const products: Product[] = [
   },
   {
     id: "paket-lodeh",
-    slug: "paket-lodeh",
     name: "Paket lodeh",
     category: "paket",
     sellerId: "sumber-rejeki",
@@ -396,7 +348,6 @@ export const products: Product[] = [
   },
   {
     id: "pisau",
-    slug: "pisau-chef",
     name: "Pisau chef 8 inci",
     category: "alat",
     sellerId: "raras",
@@ -410,7 +361,6 @@ export const products: Product[] = [
   },
   {
     id: "talenan",
-    slug: "talenan-kayu",
     name: "Talenan kayu",
     category: "alat",
     sellerId: "raras",
@@ -422,7 +372,6 @@ export const products: Product[] = [
   },
   {
     id: "wajan",
-    slug: "wajan-besi",
     name: "Wajan besi 32 cm",
     category: "alat",
     sellerId: "timah",
@@ -434,7 +383,6 @@ export const products: Product[] = [
   },
   {
     id: "jar",
-    slug: "jar-kaca",
     name: "Set jar kaca",
     category: "alat",
     sellerId: "timah",
@@ -446,7 +394,6 @@ export const products: Product[] = [
   },
   {
     id: "kentang",
-    slug: "kentang-lokal",
     name: "Kentang lokal",
     category: "sayur",
     sellerId: "yuni",
@@ -459,7 +406,6 @@ export const products: Product[] = [
   },
   {
     id: "buncis",
-    slug: "buncis-muda",
     name: "Buncis muda",
     category: "sayur",
     sellerId: "yuni",
@@ -472,7 +418,6 @@ export const products: Product[] = [
   },
   {
     id: "sawi",
-    slug: "sawi-hijau",
     name: "Sawi hijau",
     category: "sayur",
     sellerId: "yuni",
@@ -485,7 +430,6 @@ export const products: Product[] = [
   },
   {
     id: "terong",
-    slug: "terong-lokal",
     name: "Terong lokal",
     category: "sayur",
     sellerId: "yuni",
@@ -498,7 +442,6 @@ export const products: Product[] = [
   },
   {
     id: "jagung",
-    slug: "jagung-manis",
     name: "Jagung manis",
     category: "sayur",
     sellerId: "sumber-rejeki",
@@ -511,7 +454,6 @@ export const products: Product[] = [
   },
   {
     id: "labu-siam",
-    slug: "labu-siam",
     name: "Labu siam",
     category: "sayur",
     sellerId: "sumber-rejeki",
@@ -524,7 +466,6 @@ export const products: Product[] = [
   },
   {
     id: "kacang-panjang",
-    slug: "kacang-panjang",
     name: "Kacang panjang",
     category: "sayur",
     sellerId: "sumber-rejeki",
@@ -537,7 +478,6 @@ export const products: Product[] = [
   },
   {
     id: "daun-bawang",
-    slug: "daun-bawang",
     name: "Daun bawang",
     category: "sayur",
     sellerId: "sumber-rejeki",
@@ -550,7 +490,6 @@ export const products: Product[] = [
   },
   {
     id: "bawang-putih",
-    slug: "bawang-putih",
     name: "Bawang putih",
     category: "bumbu",
     sellerId: "sari",
@@ -563,7 +502,6 @@ export const products: Product[] = [
   },
   {
     id: "jahe",
-    slug: "jahe-emprit",
     name: "Jahe emprit",
     category: "bumbu",
     sellerId: "sari",
@@ -576,7 +514,6 @@ export const products: Product[] = [
   },
   {
     id: "kunyit",
-    slug: "kunyit",
     name: "Kunyit",
     category: "bumbu",
     sellerId: "sari",
@@ -589,7 +526,6 @@ export const products: Product[] = [
   },
   {
     id: "cabai-hijau",
-    slug: "cabai-hijau",
     name: "Cabai hijau",
     category: "bumbu",
     sellerId: "sari",
@@ -617,12 +553,16 @@ export function getSellerBySlug(slug: string) {
 }
 
 export function sellerOf(product: Product) {
-  return sellers.find((seller) => seller.id === product.sellerId)!;
+  const seller = sellers.find((item) => item.id === product.sellerId);
+  if (!seller) throw new Error(`Unknown seller: ${product.sellerId}`);
+  return seller;
 }
 
 export function productsInLocation(locationId: string) {
   const ids = new Set(
-    sellers.filter((seller) => seller.covers.includes(locationId)).map((seller) => seller.id),
+    sellers
+      .filter((seller) => seller.covers.includes(locationId))
+      .map((seller) => seller.id),
   );
   return products.filter((product) => ids.has(product.sellerId));
 }
@@ -641,7 +581,10 @@ export function productPrice(product: Product) {
 
 export function deliveryOptions(seller: Seller): DeliveryOption[] {
   const instant = 9000 + Math.round(seller.distanceKm * 1000);
-  const self = seller.type === "Toko dapur" ? 7000 : 4000 + Math.round(seller.distanceKm * 500);
+  const self =
+    seller.type === "Toko dapur"
+      ? 7000
+      : 4000 + Math.round(seller.distanceKm * 500);
   return [
     { id: "instant", label: "Grab/Gojek", fee: instant, eta: "1–2 jam" },
     {
@@ -668,7 +611,10 @@ export function discountFor(code: string | null, subtotal: number) {
   if (!code) return 0;
   const voucher = vouchers.find((item) => item.code === code.toUpperCase());
   if (!voucher || subtotal < voucher.minSubtotal) return 0;
-  return Math.min(voucher.maxDiscount, Math.round((subtotal * voucher.percent) / 100));
+  return Math.min(
+    voucher.maxDiscount,
+    Math.round((subtotal * voucher.percent) / 100),
+  );
 }
 
 export const freeShippingMin = 100_000;

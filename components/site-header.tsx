@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { formatPrice, freeShippingMin, vouchers } from "@/lib/catalog";
 import { site } from "@/lib/site";
 import { useCart } from "@/components/cart";
 import { useLocation } from "@/components/location";
@@ -47,6 +48,7 @@ export function SiteHeader() {
 
   const searchForm = (id: string, compact = false) => (
     <form
+      aria-label="Cari produk"
       onSubmit={(event) => {
         event.preventDefault();
         search.submit();
@@ -55,14 +57,21 @@ export function SiteHeader() {
         compact ? "py-2.5" : "py-2"
       }`}
     >
-      <SearchIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <SearchIcon
+        className="size-5 shrink-0 text-muted-foreground"
+        aria-hidden="true"
+      />
       <Label htmlFor={id} className="sr-only">
         Cari bahan masakan
       </Label>
       <Input
         id={id}
         type="search"
+        name="q"
         value={search.query}
+        autoComplete="off"
+        enterKeyHint="search"
+        spellCheck={false}
         onChange={(event) => search.setQuery(event.target.value)}
         placeholder="Cari sayur, bumbu, alat dapur…"
         className="h-auto min-w-0 flex-1 border-0 bg-transparent px-0 py-0 shadow-none focus-visible:ring-0 md:text-sm"
@@ -76,7 +85,8 @@ export function SiteHeader() {
   return (
     <>
       <div className="bg-primary px-4 py-2 text-center text-xs font-medium text-balance text-primary-foreground">
-        Gratis ongkir di atas Rp100.000 · kode <b>PAGI10</b> potong 10%
+        Gratis ongkir di atas {formatPrice(freeShippingMin)} · kode{" "}
+        <b>{vouchers[0].code}</b> potong {vouchers[0].percent}%
       </div>
 
       <header className="sticky top-0 z-40 border-b border-border bg-background">
@@ -88,7 +98,9 @@ export function SiteHeader() {
           </Link>
 
           <div className="hidden min-w-0 flex-1 justify-center md:flex">
-            <div className="w-full max-w-xl">{searchForm("cari-desktop")}</div>
+            <search className="block w-full max-w-xl" aria-label="Cari produk">
+              {searchForm("cari-desktop")}
+            </search>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -100,7 +112,10 @@ export function SiteHeader() {
             >
               <span aria-hidden="true">Keranjang</span>
               {cart.count > 0 ? (
-                <Badge variant="butter" className="min-w-5 justify-center px-1 tabular-nums">
+                <Badge
+                  variant="butter"
+                  className="min-w-5 justify-center px-1 tabular-nums"
+                >
                   {cart.count}
                 </Badge>
               ) : null}
@@ -124,9 +139,14 @@ export function SiteHeader() {
               <SheetContent side="top" className="bg-background">
                 <SheetHeader>
                   <SheetTitle>Menu Pasar Pagi</SheetTitle>
-                  <SheetDescription>Kategori, lapak, dan informasi pengantaran.</SheetDescription>
+                  <SheetDescription>
+                    Kategori, lapak, dan informasi pengantaran.
+                  </SheetDescription>
                 </SheetHeader>
-                <nav aria-label="Navigasi mobile" className="flex flex-col gap-1 px-4 pb-4">
+                <nav
+                  aria-label="Navigasi mobile"
+                  className="flex flex-col gap-1 px-4 pb-4"
+                >
                   {nav.map((item) => (
                     <Button
                       key={item.href}
@@ -158,7 +178,10 @@ export function SiteHeader() {
 
         <div className="border-t border-border">
           <div className="mx-auto hidden h-11 max-w-[1240px] items-center justify-between px-8 md:flex">
-            <nav aria-label="Navigasi utama" className="flex items-center gap-6">
+            <nav
+              aria-label="Navigasi utama"
+              className="flex items-center gap-6"
+            >
               {nav.map((item) => (
                 <Link
                   key={item.href}
@@ -181,7 +204,10 @@ export function SiteHeader() {
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">Antar ke</span>
               <Select value={location.id} onValueChange={setLocation}>
-                <SelectTrigger aria-label="Pilih lokasi pengantaran" className="min-h-11 border-0 bg-transparent px-2">
+                <SelectTrigger
+                  aria-label="Pilih lokasi pengantaran"
+                  className="min-h-11 border-0 bg-transparent px-2"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent align="end">
@@ -195,14 +221,20 @@ export function SiteHeader() {
           </div>
         </div>
 
-        <div className="border-t border-border px-5 py-2 md:hidden">
+        <search
+          className="block border-t border-border px-5 py-2 md:hidden"
+          aria-label="Cari produk"
+        >
           {searchForm("cari-mobile", true)}
-        </div>
+        </search>
 
         <div className="flex items-center gap-2 px-5 py-1 md:hidden">
           <span className="text-sm text-muted-foreground">Antar ke</span>
           <Select value={location.id} onValueChange={setLocation}>
-            <SelectTrigger aria-label="Pilih lokasi pengantaran" className="min-h-11 border-0 bg-transparent px-2">
+            <SelectTrigger
+              aria-label="Pilih lokasi pengantaran"
+              className="min-h-11 border-0 bg-transparent px-2"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent align="start">

@@ -6,14 +6,17 @@ import Link from "next/link";
 import {
   categories,
   formatPrice,
+  freeShippingMin,
   productPrice,
   productsInLocation,
   sellerOf,
   sellersInLocation,
+  vouchers,
   type CategoryId,
   type Product,
 } from "@/lib/catalog";
 import { useLocation } from "@/components/location";
+import { scrollToId } from "@/lib/utils";
 import { useCart } from "@/components/cart";
 import { useSearch } from "@/components/search";
 import { ArrowRightIcon, CheckIcon, PlusIcon } from "@/components/icons";
@@ -37,11 +40,27 @@ export function MarketplaceHome() {
   const [railEdge, setRailEdge] = useState({ prev: false, next: true });
   const railRef = useRef<HTMLUListElement>(null);
 
-  const localProducts = useMemo(() => productsInLocation(location.id), [location.id]);
-  const localSellers = useMemo(() => sellersInLocation(location.id), [location.id]);
+  const localProducts = useMemo(
+    () => productsInLocation(location.id),
+    [location.id],
+  );
+  const localSellers = useMemo(
+    () => sellersInLocation(location.id),
+    [location.id],
+  );
   const flash = localProducts.filter((product) => product.flash);
-  const board = [...flash, ...localProducts.filter((product) => !product.flash)].slice(0, 4);
-  const seasonal = ["kentang", "buncis", "sawi", "terong", "jagung", "labu-siam"]
+  const board = [
+    ...flash,
+    ...localProducts.filter((product) => !product.flash),
+  ].slice(0, 4);
+  const seasonal = [
+    "kentang",
+    "buncis",
+    "sawi",
+    "terong",
+    "jagung",
+    "labu-siam",
+  ]
     .map((id) => localProducts.find((product) => product.id === id))
     .filter((product): product is Product => Boolean(product));
   const packages = useMemo(
@@ -52,7 +71,9 @@ export function MarketplaceHome() {
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return localProducts
-      .filter((product) => category === "semua" || product.category === category)
+      .filter(
+        (product) => category === "semua" || product.category === category,
+      )
       .filter(
         (product) =>
           !needle ||
@@ -65,7 +86,7 @@ export function MarketplaceHome() {
 
   function pickCategory(next: CategoryId | "semua") {
     setCategory(next);
-    document.getElementById("sayur")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollToId("sayur");
   }
 
   return (
@@ -75,16 +96,21 @@ export function MarketplaceHome() {
           <div className="flex flex-col justify-center">
             <div className="flex flex-wrap items-center gap-3">
               <Badge variant="secondary" className="h-8 px-3">
-                Pasar pagi · Sleman
+                Pasar pagi · {location.label}
               </Badge>
-              <span className="text-xs text-muted-foreground">Buka 05.00–15.00 WIB</span>
+              <span className="text-xs text-muted-foreground">
+                Buka 05.00–15.00 WIB
+              </span>
             </div>
             <h1 className="mt-5 max-w-xl font-display text-[clamp(2.6rem,5.2vw,4.8rem)] leading-[1.02] font-bold tracking-[-0.055em]">
               Mau masak apa <span className="text-primary">hari ini?</span>
             </h1>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">
-              Sayur segar, bumbu, dan paket masak dari petani Sleman–Jogja. Pesan pagi, antar
-              1–2 jam. <span className="font-semibold text-foreground">Mulai {formatPrice(5000)}.</span>
+              Sayur segar, bumbu, dan paket masak dari petani Sleman–Jogja.
+              Pesan pagi, antar 1–2 jam.{" "}
+              <span className="font-semibold text-foreground">
+                Mulai {formatPrice(5000)}.
+              </span>
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
@@ -102,11 +128,11 @@ export function MarketplaceHome() {
             <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
               <li className="flex items-center gap-1.5">
                 <CheckIcon className="size-4 text-primary" />
-                Gratis ongkir di atas Rp100.000
+                Gratis ongkir di atas {formatPrice(freeShippingMin)}
               </li>
               <li className="flex items-center gap-1.5">
                 <CheckIcon className="size-4 text-primary" />
-                Kode PAGI10 potong 10%
+                Kode {vouchers[0].code} potong {vouchers[0].percent}%
               </li>
             </ul>
 
@@ -125,7 +151,9 @@ export function MarketplaceHome() {
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Waktu antar</dt>
-                <dd className="mt-1 font-display text-2xl font-bold">1–2 jam</dd>
+                <dd className="mt-1 font-display text-2xl font-bold">
+                  1–2 jam
+                </dd>
               </div>
             </dl>
           </div>
@@ -138,6 +166,9 @@ export function MarketplaceHome() {
                 height={900}
                 alt="Sayur segar di pasar pagi"
                 priority
+                fetchPriority="high"
+                loading="eager"
+                sizes="(min-width: 1024px) 55vw, 100vw"
                 className="zoom h-full w-full object-cover"
               />
               <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-4">
@@ -156,7 +187,9 @@ export function MarketplaceHome() {
             >
               <div className="flex items-center justify-between gap-3">
                 <p className="font-semibold">Harga pagi ini</p>
-                <Badge variant="secondary">3 pilihan</Badge>
+                <Badge variant="secondary">
+                  {Math.min(3, board.length)} pilihan
+                </Badge>
               </div>
               <ul className="mt-1 divide-y divide-border">
                 {board.slice(0, 3).map((product) => (
@@ -174,11 +207,14 @@ export function MarketplaceHome() {
                           alt=""
                           width={160}
                           height={160}
+                          sizes="32px"
                           className="size-full object-cover"
                         />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-xs font-semibold">{product.name}</span>
+                        <span className="block truncate text-xs font-semibold">
+                          {product.name}
+                        </span>
                         <span className="block text-[10px] text-muted-foreground">
                           per {product.unit}
                         </span>
@@ -199,7 +235,10 @@ export function MarketplaceHome() {
         <div className="mx-auto grid max-w-[1240px] divide-y divide-line px-5 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-8">
           {[
             ["Antar 1–2 jam", "Pilih kurir instan atau antar penjual."],
-            ["Ongkir jelas", "Dihitung per lapak, gratis di atas Rp100.000."],
+            [
+              "Ongkir jelas",
+              `Dihitung per lapak, gratis di atas ${formatPrice(freeShippingMin)}.`,
+            ],
             ["Bisa ambil sendiri", "Ambil di lapak tanpa biaya kirim."],
           ].map(([title, copy]) => (
             <div key={title} className="py-4 sm:px-5">
@@ -210,20 +249,27 @@ export function MarketplaceHome() {
         </div>
       </section>
 
-      <section id="kategori" className="scroll-mt-[4.5rem] border-b border-line">
+      <section
+        id="kategori"
+        className="scroll-mt-[4.5rem] border-b border-line"
+      >
         <div className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8 sm:py-20">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="font-display text-3xl font-bold tracking-[-0.04em] sm:text-4xl">
               Belanja per kategori
             </h2>
-            <p className="text-sm text-mute">{localProducts.length} produk di {location.label}</p>
+            <p className="text-sm text-mute">
+              {localProducts.length} produk di {location.label}
+            </p>
           </div>
 
           <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {categories
               .filter((item) => item.id !== "semua")
               .map((item, index) => {
-                const count = localProducts.filter((product) => product.category === item.id).length;
+                const count = localProducts.filter(
+                  (product) => product.category === item.id,
+                ).length;
                 return (
                   <Button
                     key={item.id}
@@ -245,8 +291,12 @@ export function MarketplaceHome() {
                       />
                     </span>
                     <span className="mt-3 block">
-                      <span className="block text-lg font-semibold">{item.label}</span>
-                      <span className="mt-0.5 block text-sm text-mute">{count} produk</span>
+                      <span className="block text-lg font-semibold">
+                        {item.label}
+                      </span>
+                      <span className="mt-0.5 block text-sm text-mute">
+                        {count} produk
+                      </span>
                     </span>
                   </Button>
                 );
@@ -255,19 +305,22 @@ export function MarketplaceHome() {
         </div>
       </section>
 
-      <section id="musim" className="scroll-mt-[4.5rem] border-b border-line bg-surface">
+      <section
+        id="musim"
+        className="scroll-mt-[4.5rem] border-b border-line bg-surface"
+      >
         <div className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8 sm:py-20">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="min-w-0">
               <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">
-                Panen pagi · Sleman
+                Panen pagi · {location.label}
               </p>
               <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.04em] sm:text-4xl">
                 Lagi musim di pasar pagi
               </h2>
               <p className="mt-3 max-w-xl leading-relaxed text-muted-foreground">
-                Kentang, buncis, dan sayur daun dari lapak sekitar. Stok mengikuti panen pagi,
-                jadi pilih yang tersedia hari ini.
+                Kentang, buncis, dan sayur daun dari lapak sekitar. Stok
+                mengikuti panen pagi, jadi pilih yang tersedia hari ini.
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Badge variant="butter">{seasonal.length} pilihan musim</Badge>
@@ -284,7 +337,9 @@ export function MarketplaceHome() {
                   onClick={() => {
                     railRef.current?.scrollBy({
                       left: -300,
-                      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                      behavior: window.matchMedia(
+                        "(prefers-reduced-motion: reduce)",
+                      ).matches
                         ? "auto"
                         : "smooth",
                     });
@@ -302,7 +357,9 @@ export function MarketplaceHome() {
                   onClick={() => {
                     railRef.current?.scrollBy({
                       left: 300,
-                      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                      behavior: window.matchMedia(
+                        "(prefers-reduced-motion: reduce)",
+                      ).matches
                         ? "auto"
                         : "smooth",
                     });
@@ -332,17 +389,26 @@ export function MarketplaceHome() {
               aria-label="Produk lagi musim"
               onScroll={(event) => {
                 const rail = event.currentTarget;
-                setRailEdge({
+                const next = {
                   prev: rail.scrollLeft > 4,
-                  next: rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4,
-                });
+                  next:
+                    rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4,
+                };
+                setRailEdge((prev) =>
+                  prev.prev === next.prev && prev.next === next.next
+                    ? prev
+                    : next,
+                );
               }}
               className="-mx-5 flex cursor-grab snap-x gap-4 overflow-x-auto px-5 pb-2 active:cursor-grabbing [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
             >
               {seasonal.map((product) => {
                 const seller = sellerOf(product);
                 return (
-                  <li key={product.id} className="w-[264px] shrink-0 snap-start sm:w-[288px]">
+                  <li
+                    key={product.id}
+                    className="w-[264px] shrink-0 snap-start sm:w-[288px]"
+                  >
                     <Card className="group h-full gap-0 overflow-hidden rounded-2xl border-border bg-card p-0 ring-0 transition-colors hover:border-primary">
                       <Button
                         type="button"
@@ -370,7 +436,9 @@ export function MarketplaceHome() {
                       <div className="flex flex-1 flex-col p-3">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="truncate text-base font-semibold">{product.name}</p>
+                            <p className="truncate text-base font-semibold">
+                              {product.name}
+                            </p>
                             <p className="mt-0.5 truncate text-xs text-muted-foreground">
                               {seller.area}
                             </p>
@@ -403,7 +471,10 @@ export function MarketplaceHome() {
       </section>
 
       {flash.length ? (
-        <section id="flash" className="scroll-mt-[4.5rem] border-b border-line bg-surface-warm">
+        <section
+          id="flash"
+          className="scroll-mt-[4.5rem] border-b border-line bg-surface-warm"
+        >
           <div className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8 sm:py-20">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -414,8 +485,8 @@ export function MarketplaceHome() {
                   <Badge variant="butter">Demo</Badge>
                 </div>
                 <p className="mt-3 max-w-xl leading-relaxed text-muted-foreground">
-                  Harga lebih rendah untuk stok terbatas. Angka promo adalah data contoh, bukan
-                  flash sale berjangka.
+                  Harga lebih rendah untuk stok terbatas. Angka promo adalah
+                  data contoh, bukan flash sale berjangka.
                 </p>
               </div>
               <p className="text-sm text-muted-foreground">
@@ -424,7 +495,11 @@ export function MarketplaceHome() {
             </div>
             <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
               {flash.map((product) => (
-                <ProductCard key={product.id} product={product} onOpen={setSelected} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  onOpen={setSelected}
+                />
               ))}
             </ul>
           </div>
@@ -439,8 +514,8 @@ export function MarketplaceHome() {
                 Paket masak
               </h2>
               <p className="mt-3 max-w-xl leading-relaxed text-mute">
-                Bahan sudah ditimbang dan dikelompokkan per menu. Tinggal tambah protein atau
-                santan sesuai selera.
+                Bahan sudah ditimbang dan dikelompokkan per menu. Tinggal tambah
+                protein atau santan sesuai selera.
               </p>
             </div>
             <Button
@@ -464,30 +539,38 @@ export function MarketplaceHome() {
                     onClick={() => setSelected(product)}
                     className="group h-auto w-full flex-col items-stretch justify-start gap-0 p-0 text-left hover:bg-transparent"
                   >
-                  <span className="relative block overflow-hidden rounded-lg bg-surface">
-                    <Image
-                      src={product.image}
-                      alt={product.name}
-                      width={900}
-                      height={900}
-                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                      className="zoom aspect-[4/3] w-full object-cover mix-blend-multiply"
-                    />
-                    <span className="absolute left-3 top-3 rounded-full bg-background px-3 py-1 text-xs font-semibold text-primary">
-                      {product.servings ?? "Paket"}
+                    <span className="relative block overflow-hidden rounded-lg bg-surface">
+                      <Image
+                        src={product.image}
+                        alt={product.name}
+                        width={900}
+                        height={900}
+                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                        className="zoom aspect-[4/3] w-full object-cover mix-blend-multiply"
+                      />
+                      <span className="absolute left-3 top-3 rounded-full bg-background px-3 py-1 text-xs font-semibold text-primary">
+                        {product.servings ?? "Paket"}
+                      </span>
                     </span>
-                  </span>
-                  <span className="mt-3 block font-semibold">{product.name}</span>
-                  <span className="mt-1 line-clamp-2 text-xs leading-relaxed text-mute">{product.note}</span>
-                  <span className="mt-3 flex items-baseline justify-between gap-2">
-                    <span className="text-base font-bold tabular-nums">
-                      {formatPrice(productPrice(product))}
-                      <span className="ml-1 text-xs font-normal text-mute">/{product.unit}</span>
+                    <span className="mt-3 block font-semibold">
+                      {product.name}
                     </span>
-                    <span className="text-xs text-mute">
-                      {product.bundle ? `${product.bundle.length} bahan` : "Paket"}
+                    <span className="mt-1 line-clamp-2 text-xs leading-relaxed text-mute">
+                      {product.note}
                     </span>
-                  </span>
+                    <span className="mt-3 flex items-baseline justify-between gap-2">
+                      <span className="text-base font-bold tabular-nums">
+                        {formatPrice(productPrice(product))}
+                        <span className="ml-1 text-xs font-normal text-mute">
+                          /{product.unit}
+                        </span>
+                      </span>
+                      <span className="text-xs text-mute">
+                        {product.bundle
+                          ? `${product.bundle.length} bahan`
+                          : "Paket"}
+                      </span>
+                    </span>
                   </Button>
                 </Card>
               </li>
@@ -496,17 +579,22 @@ export function MarketplaceHome() {
         </div>
       </section>
 
-      <section id="langganan" className="scroll-mt-[4.5rem] border-b border-line bg-surface-warm">
+      <section
+        id="langganan"
+        className="scroll-mt-[4.5rem] border-b border-line bg-surface-warm"
+      >
         <div className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8 sm:py-20">
           <div className="flex flex-col gap-6 rounded-[28px] bg-primary px-6 py-8 text-canvas sm:flex-row sm:items-center sm:justify-between sm:px-8">
             <div>
-              <p className="text-xs font-semibold text-accent">Langganan rutin</p>
+              <p className="text-xs font-semibold text-accent">
+                Langganan rutin
+              </p>
               <h2 className="mt-2 max-w-xl font-display text-3xl font-bold tracking-[-0.04em] sm:text-4xl">
                 Bahan dapur datang tanpa perlu diingat
               </h2>
               <p className="mt-3 max-w-xl leading-relaxed text-canvas">
-                Pilih paket, hari antar, dan alamat. Ini demo portofolio; tidak ada pesan,
-                penagihan, atau pengingat otomatis yang dikirim.
+                Pilih paket, hari antar, dan alamat. Ini demo portofolio; tidak
+                ada pesan, penagihan, atau pengingat otomatis yang dikirim.
               </p>
             </div>
             <Button
@@ -532,8 +620,8 @@ export function MarketplaceHome() {
             <p className="text-sm text-mute">{localSellers.length} lapak</p>
           </div>
           <p className="mt-4 max-w-xl leading-relaxed text-mute">
-            Petani dan toko yang mengantar sendiri atau lewat kurir instan. Setiap lapak punya
-            ongkir dan pembayaran sendiri.
+            Petani dan toko yang mengantar sendiri atau lewat kurir instan.
+            Setiap lapak punya ongkir dan pembayaran sendiri.
           </p>
 
           <ul className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -545,23 +633,28 @@ export function MarketplaceHome() {
                   className="group flex min-h-24 w-full scroll-mt-24 items-center justify-start gap-4 rounded-2xl px-4 py-4 text-left"
                 >
                   <Link href={`/toko/${seller.slug}`}>
-                  <span className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-line bg-surface">
-                    <Image
-                      src={seller.image}
-                      alt=""
-                      width={160}
-                      height={160}
-                      className="size-full object-cover mix-blend-multiply"
-                    />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{seller.name}</span>
-                    <span className="mt-0.5 block text-sm text-mute">
-                      {seller.type} · {seller.area}, {seller.city}
+                    <span className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-line bg-surface">
+                      <Image
+                        src={seller.image}
+                        alt=""
+                        width={160}
+                        height={160}
+                        sizes="48px"
+                        className="size-full object-cover mix-blend-multiply"
+                      />
                     </span>
-                    <span className="mt-0.5 block text-sm text-mute">Jadwal: {seller.schedule}</span>
-                  </span>
-                  <ArrowRightIcon className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">
+                        {seller.name}
+                      </span>
+                      <span className="mt-0.5 block text-sm text-mute">
+                        {seller.type} · {seller.area}, {seller.city}
+                      </span>
+                      <span className="mt-0.5 block text-sm text-mute">
+                        Jadwal: {seller.schedule}
+                      </span>
+                    </span>
+                    <ArrowRightIcon className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                   </Link>
                 </Button>
               </li>
@@ -573,14 +666,16 @@ export function MarketplaceHome() {
                 className="group flex min-h-24 w-full items-center justify-start gap-4 rounded-2xl px-4 py-4 text-left"
               >
                 <Link href="#jual">
-                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-background text-ink">
-                  <PlusIcon className="size-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium">Punya lapak?</span>
-                  <span className="mt-0.5 block text-sm text-ink/75">Buka lapak di Pasar Pagi</span>
-                </span>
-                <ArrowRightIcon className="size-5 shrink-0 text-accent-foreground transition-transform group-hover:translate-x-0.5" />
+                  <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-background text-ink">
+                    <PlusIcon className="size-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium">Punya lapak?</span>
+                    <span className="mt-0.5 block text-sm text-ink/75">
+                      Buka lapak di Pasar Pagi
+                    </span>
+                  </span>
+                  <ArrowRightIcon className="size-5 shrink-0 text-accent-foreground transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </Button>
             </li>
@@ -603,7 +698,9 @@ export function MarketplaceHome() {
             <ToggleGroup
               type="single"
               value={category}
-              onValueChange={(value) => value && setCategory(value as CategoryId)}
+              onValueChange={(value) =>
+                value && setCategory(value as CategoryId)
+              }
               aria-label="Kategori produk"
               className="w-full max-w-full flex-nowrap justify-start gap-2 overflow-x-auto pb-1 [scrollbar-width:none]"
             >
@@ -617,14 +714,14 @@ export function MarketplaceHome() {
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
-
-
           </div>
 
           {visible.length === 0 ? (
             <div className="mt-8 border-y border-line py-12 text-center">
               <p className="font-medium">Tidak ada produk yang cocok.</p>
-              <p className="mt-2 text-sm text-mute">Coba kata lain atau ganti kategori.</p>
+              <p className="mt-2 text-sm text-mute">
+                Coba kata lain atau ganti kategori.
+              </p>
               <Button
                 type="button"
                 variant="link"
@@ -640,12 +737,11 @@ export function MarketplaceHome() {
           ) : (
             <>
               <ul className="mt-10 grid grid-cols-2 gap-x-5 gap-y-14 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-8">
-                {shown.map((product, index) => (
+                {shown.map((product) => (
                   <ProductCard
                     key={product.id}
                     product={product}
                     onOpen={setSelected}
-                    priority={index < 4}
                   />
                 ))}
               </ul>
@@ -656,7 +752,9 @@ export function MarketplaceHome() {
                   onClick={() => setShowAll((value) => !value)}
                   className="mt-10 min-h-11 px-0"
                 >
-                  {showAll ? "Tampilkan lebih sedikit" : `Lihat ${visible.length - 16} produk lain`}
+                  {showAll
+                    ? "Tampilkan lebih sedikit"
+                    : `Lihat ${visible.length - 16} produk lain`}
                 </Button>
               ) : null}
             </>
@@ -672,8 +770,8 @@ export function MarketplaceHome() {
                 Punya produk dapur?
               </h2>
               <p className="mt-4 max-w-lg leading-relaxed text-canvas">
-                Atur stok panen atau barang toko, lalu antar sendiri atau pakai kurir instan.
-                Prototype ini belum membuka pendaftaran nyata.
+                Atur stok panen atau barang toko, lalu antar sendiri atau pakai
+                kurir instan. Prototype ini belum membuka pendaftaran nyata.
               </p>
             </div>
             <Button asChild variant="butter" size="pill" className="shrink-0">

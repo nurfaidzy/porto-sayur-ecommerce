@@ -13,7 +13,11 @@ export function Faq({ items }: { items: Item[] }) {
   return (
     <Accordion type="single" collapsible className="border-t border-line">
       {items.map((item, index) => (
-        <AccordionItem key={item.q} value={`faq-${index}`} className="border-line">
+        <AccordionItem
+          key={item.q}
+          value={`faq-${index}`}
+          className="border-line"
+        >
           <AccordionTrigger className="min-h-14 py-4 text-left font-medium">
             {item.q}
           </AccordionTrigger>

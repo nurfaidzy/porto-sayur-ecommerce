@@ -5,6 +5,7 @@
 export {
   ArrowRight as ArrowRightIcon,
   Check as CheckIcon,
+  ChevronLeft as ChevronLeftIcon,
   ChevronRight as ChevronRightIcon,
   Menu as MenuIcon,
   Minus as MinusIcon,

@@ -2,9 +2,21 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { formatPrice, productPrice, products, sellerOf, type Product } from "@/lib/catalog";
+import {
+  formatPrice,
+  productPrice,
+  products,
+  sellerOf,
+  type Product,
+} from "@/lib/catalog";
 import { useCart } from "@/components/cart";
-import { CheckIcon, ChevronRightIcon, CloseIcon, MinusIcon, PlusIcon } from "@/components/icons";
+import {
+  CheckIcon,
+  ChevronRightIcon,
+  CloseIcon,
+  MinusIcon,
+  PlusIcon,
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,6 +26,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
+
+const MAX_QTY = 99;
 
 export function ProductDialog({
   product,
@@ -28,7 +42,9 @@ export function ProductDialog({
         showCloseButton={false}
         className="max-h-[calc(100dvh-1rem)] w-full max-w-lg gap-0 overflow-y-auto rounded-2xl border-border p-0 sm:max-h-[calc(100dvh-3rem)] sm:max-w-4xl sm:overflow-hidden"
       >
-        {product ? <ProductDetail key={product.id} product={product} onClose={onClose} /> : null}
+        {product ? (
+          <ProductDetail key={product.id} product={product} onClose={onClose} />
+        ) : null}
       </DialogContent>
     </Dialog>
   );
@@ -46,10 +62,11 @@ function ProductDetail({
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState<string[]>([]);
   const price = productPrice(product);
-  const maxQty = 99;
   const pairProducts = (product.pairsWith ?? [])
     .map((id) => products.find((item) => item.id === id))
-    .filter((item): item is Product => item !== undefined && item.id !== product.id);
+    .filter(
+      (item): item is Product => item !== undefined && item.id !== product.id,
+    );
 
   return (
     <div className="flex min-h-0 flex-col sm:grid sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
@@ -58,7 +75,9 @@ function ProductDetail({
           <DialogTitle className="font-display text-2xl font-semibold tracking-[-0.02em]">
             {product.name}
           </DialogTitle>
-          <DialogDescription className="sr-only">{product.note}</DialogDescription>
+          <DialogDescription className="sr-only">
+            {product.note}
+          </DialogDescription>
           <a
             href={`/toko/${seller.slug}`}
             className="mt-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -73,7 +92,6 @@ function ProductDetail({
             variant="ghost"
             size="icon-touch"
             aria-label="Tutup detail produk"
-            onClick={onClose}
           >
             <CloseIcon className="size-5" />
           </Button>
@@ -93,13 +111,19 @@ function ProductDetail({
 
       <div className="min-h-0 px-5 pt-4 pb-5 sm:overflow-hidden">
         <div className="flex items-baseline gap-2">
-          <p className="font-display text-2xl font-semibold tabular-nums">{formatPrice(price)}</p>
+          <p className="font-display text-2xl font-semibold tabular-nums">
+            {formatPrice(price)}
+          </p>
           <p className="text-sm text-muted-foreground">/{product.unit}</p>
         </div>
 
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{product.note}</p>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          {product.note}
+        </p>
         {product.bundle ? (
-          <p className="mt-1 text-sm text-muted-foreground">Isi: {product.bundle.join(", ")}.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Isi: {product.bundle.join(", ")}.
+          </p>
         ) : null}
 
         <dl className="mt-5 text-sm">
@@ -118,7 +142,10 @@ function ProductDetail({
           <Separator />
           <div className="flex gap-4 py-2.5">
             <dt className="w-16 shrink-0 text-muted-foreground">Kirim</dt>
-            <dd>Kurir instan atau antar {seller.type === "Toko dapur" ? "toko" : "petani"}.</dd>
+            <dd>
+              Kurir instan atau antar{" "}
+              {seller.type === "Toko dapur" ? "toko" : "petani"}.
+            </dd>
           </div>
           <Separator />
         </dl>
@@ -148,16 +175,26 @@ function ProductDetail({
               type="button"
               variant="ghost"
               size="icon-touch"
-              onClick={() => setQty((value) => Math.min(maxQty, value + 1))}
-              disabled={qty >= maxQty}
-              aria-label={qty >= maxQty ? "Jumlah sudah maksimal" : `Tambah jumlah ${product.name}`}
+              onClick={() => setQty((value) => Math.min(MAX_QTY, value + 1))}
+              disabled={qty >= MAX_QTY}
+              aria-label={
+                qty >= MAX_QTY
+                  ? "Jumlah sudah maksimal"
+                  : `Tambah jumlah ${product.name}`
+              }
               className="rounded-none"
             >
               <PlusIcon className="size-4" />
             </Button>
           </div>
-          <p className="text-sm tabular-nums text-muted-foreground">
-            Total <span className="font-medium text-foreground">{formatPrice(price * qty)}</span>
+          <p
+            aria-live="polite"
+            className="text-sm tabular-nums text-muted-foreground"
+          >
+            Total{" "}
+            <span className="font-medium text-foreground">
+              {formatPrice(price * qty)}
+            </span>
           </p>
         </div>
 
@@ -194,11 +231,14 @@ function ProductDetail({
                         alt=""
                         width={160}
                         height={160}
+                        sizes="48px"
                         className="size-full object-cover"
                       />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold">{pair.name}</span>
+                      <span className="block truncate text-sm font-semibold">
+                        {pair.name}
+                      </span>
                       <span className="mt-0.5 block text-xs text-muted-foreground">
                         {formatPrice(productPrice(pair))} / {pair.unit}
                       </span>
@@ -209,12 +249,22 @@ function ProductDetail({
                       size="icon-touch"
                       onClick={() => {
                         cart.add(pair.id, 1);
-                        setAdded((prev) => (prev.includes(pair.id) ? prev : [...prev, pair.id]));
+                        setAdded((prev) =>
+                          prev.includes(pair.id) ? prev : [...prev, pair.id],
+                        );
                       }}
                       disabled={isAdded}
-                      aria-label={isAdded ? `${pair.name} sudah ditambahkan` : `Tambah ${pair.name}`}
+                      aria-label={
+                        isAdded
+                          ? `${pair.name} sudah ditambahkan`
+                          : `Tambah ${pair.name}`
+                      }
                     >
-                      {isAdded ? <CheckIcon className="size-4" /> : <PlusIcon className="size-4" />}
+                      {isAdded ? (
+                        <CheckIcon className="size-4" />
+                      ) : (
+                        <PlusIcon className="size-4" />
+                      )}
                     </Button>
                   </li>
                 );

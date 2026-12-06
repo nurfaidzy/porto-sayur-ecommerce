@@ -1,12 +1,14 @@
 import type { MetadataRoute } from "next";
+import { site } from "@/lib/site";
 
 export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Pasar Pagi",
-    short_name: "Pasar Pagi",
-    description: "Kebutuhan dapur dari petani dan toko Sleman–Jogja. Antar kurir instan atau penjual.",
+    name: site.name,
+    short_name: site.name,
+    description:
+      "Kebutuhan dapur dari petani dan toko Sleman–Jogja. Antar kurir instan atau penjual.",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

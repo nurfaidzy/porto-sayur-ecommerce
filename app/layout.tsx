@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { cn } from "@/lib/utils";
 import { PortfolioNoticeProvider } from "@/components/portfolio-notice";
+import { site } from "@/lib/site";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -10,21 +10,25 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ["400", "500", "600", "700"],
 });
 
-// GANTI domain saat produksi.
-const base = "https://pasar-pagi.example";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(base),
-  title: "Pasar Pagi — Kebutuhan dapur dari petani & toko Jogja",
+  metadataBase: new URL(site.url),
+  title: `${site.name} — Kebutuhan dapur dari petani & toko Jogja`,
   description:
     "Sayur, bumbu, dan alat dapur dari petani serta toko Sleman–Jogja. Satu keranjang, antar kurir instan atau penjual sendiri. Mulai Rp5.000.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "id_ID",
-    siteName: "Pasar Pagi",
+    siteName: site.name,
     url: "/",
-    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Pasar Pagi — kebutuhan dapur dari petani dan toko Sleman–Jogja" }],
+    images: [
+      {
+        url: "/og.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Pasar Pagi — kebutuhan dapur dari petani dan toko Sleman–Jogja",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -42,7 +46,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" data-type="product" className={cn("h-full", "antialiased", jakarta.variable, "font-sans")}>
+    <html
+      lang="id"
+      data-type="product"
+      className={`h-full antialiased ${jakarta.variable} font-sans`}
+    >
       <body className="min-h-full bg-canvas text-ink">
         <PortfolioNoticeProvider>{children}</PortfolioNoticeProvider>
       </body>

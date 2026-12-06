@@ -1,7 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import { scrollToId } from "@/lib/utils";
 
 type SearchState = {
   query: string;
@@ -9,11 +16,7 @@ type SearchState = {
   submit: () => void;
 };
 
-const SearchContext = createContext<SearchState>({
-  query: "",
-  setQuery: () => {},
-  submit: () => {},
-});
+const SearchContext = createContext<SearchState | null>(null);
 
 export function SearchProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -23,17 +26,19 @@ export function SearchProvider({ children }: { children: ReactNode }) {
       query,
       setQuery,
       submit: () => {
-        const target = document.getElementById("sayur");
-        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-        else router.push("/#sayur");
+        if (!scrollToId("sayur")) router.push("/#sayur");
       },
     }),
     [query, router],
   );
 
-  return <SearchContext.Provider value={value}>{children}</SearchContext.Provider>;
+  return (
+    <SearchContext.Provider value={value}>{children}</SearchContext.Provider>
+  );
 }
 
 export function useSearch() {
-  return useContext(SearchContext);
+  const context = useContext(SearchContext);
+  if (!context) throw new Error("useSearch must be used inside SearchProvider");
+  return context;
 }

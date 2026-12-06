@@ -5,7 +5,8 @@ import { PortfolioNoticeButton } from "@/components/portfolio-notice-button";
 
 export const metadata: Metadata = {
   title: "Halaman tidak ditemukan — Pasar Pagi",
-  description: "Halaman yang kamu cari tidak ada. Kembali ke katalog Pasar Pagi atau tanya penjual lewat kanal demo.",
+  description:
+    "Halaman yang kamu cari tidak ada. Kembali ke katalog Pasar Pagi atau tanya penjual lewat kanal demo.",
 };
 
 export default function NotFound() {
@@ -21,8 +22,8 @@ export default function NotFound() {
           Halaman tidak ditemukan
         </h1>
         <p className="mt-4 max-w-md leading-relaxed text-mute">
-          Alamat ini tidak ada atau sudah dipindah. Balik ke katalog, atau tanya penjual
-          lewat kanal demo.
+          Alamat ini tidak ada atau sudah dipindah. Balik ke katalog, atau tanya
+          penjual lewat kanal demo.
         </p>
 
         <div className="mt-8 flex flex-wrap gap-3">
@@ -35,7 +36,9 @@ export default function NotFound() {
         </div>
       </div>
 
-      <p className="text-sm text-mute">Sleman dan Jogja. Setiap hari, 05.00–15.00 WIB.</p>
+      <p className="text-sm text-mute">
+        Sleman dan Jogja. Setiap hari, 05.00–15.00 WIB.
+      </p>
     </main>
   );
 }

@@ -15,6 +15,7 @@ import {
   freeShippingMin,
   products,
   sellerOf,
+  vouchers,
   type Product,
   type Seller,
 } from "@/lib/catalog";
@@ -144,13 +145,20 @@ type CartValue = {
 const CartContext = createContext<CartValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const persisted = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const persisted = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
   const { items, voucher, methods } = persisted;
   const [isOpen, setIsOpen] = useState(false);
 
-  const update = useCallback((updater: (prev: PersistedCart) => PersistedCart) => {
-    write(updater(read()));
-  }, []);
+  const update = useCallback(
+    (updater: (prev: PersistedCart) => PersistedCart) => {
+      write(updater(read()));
+    },
+    [],
+  );
 
   const add = useCallback(
     (productId: string, qty = 1) => {
@@ -172,7 +180,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       update((prev) => {
         const next = {
           ...prev,
-          items: { ...prev.items, [productId]: Math.max(0, (prev.items[productId] ?? 0) - 1) },
+          items: {
+            ...prev.items,
+            [productId]: Math.max(0, (prev.items[productId] ?? 0) - 1),
+          },
         };
         if (next.items[productId] === 0) delete next.items[productId];
         return next;
@@ -193,7 +204,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const clear = useCallback(() => {
-    update(() => ({ ...EMPTY, items: {}, methods: {} }));
+    update((prev) => ({ ...prev, items: {}, methods: {}, voucher: null }));
   }, [update]);
 
   const openCart = useCallback(() => setIsOpen(true), []);
@@ -203,7 +214,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     () =>
       products
         .filter((product) => items[product.id])
-        .map((product) => ({ product, seller: sellerOf(product), qty: items[product.id] })),
+        .map((product) => ({
+          product,
+          seller: sellerOf(product),
+          qty: items[product.id],
+        })),
     [items],
   );
 
@@ -217,7 +232,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         count: 0,
       };
       group.lines.push(line);
-      group.subtotal += (line.product.flash?.price ?? line.product.price) * line.qty;
+      group.subtotal +=
+        (line.product.flash?.price ?? line.product.price) * line.qty;
       group.count += line.qty;
       map.set(line.seller.id, group);
     }
@@ -241,7 +257,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       voucher,
       applyVoucher: (code: string) => {
         const normalized = code.trim().toUpperCase();
-        const valid = normalized === "PAGI10";
+        const valid = vouchers.some((voucher) => voucher.code === normalized);
         if (valid) update((prev) => ({ ...prev, voucher: normalized }));
         return valid;
       },
@@ -256,7 +272,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
       openCart,
       closeCart,
     };
-  }, [items, lines, groups, add, inc, dec, remove, clear, voucher, methods, update, isOpen, openCart, closeCart]);
+  }, [
+    items,
+    lines,
+    groups,
+    add,
+    inc,
+    dec,
+    remove,
+    clear,
+    voucher,
+    methods,
+    update,
+    isOpen,
+    openCart,
+    closeCart,
+  ]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

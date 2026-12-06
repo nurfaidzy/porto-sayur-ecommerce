@@ -29,7 +29,11 @@ export function CartBar() {
           initial={{ y: 96, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 96, opacity: 0 }}
-          transition={reduce ? { duration: 0 } : { type: "spring", bounce: 0, duration: 0.4 }}
+          transition={
+            reduce
+              ? { duration: 0 }
+              : { type: "spring", bounce: 0, duration: 0.4 }
+          }
           className="fixed inset-x-0 bottom-0 z-50 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8"
         >
           <Card className="mx-auto flex max-w-[1240px] flex-row items-center gap-3 rounded-3xl border-0 bg-primary p-3 py-3 text-primary-foreground ring-0 sm:gap-4 sm:p-4">

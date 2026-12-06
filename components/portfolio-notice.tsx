@@ -38,10 +38,15 @@ export function PortfolioNoticeProvider({ children }: { children: ReactNode }) {
             Ini website portofolio
           </DialogTitle>
           <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
-            Pasar Pagi adalah demo portofolio. Tidak ada pesanan, pembayaran, atau WhatsApp
-            yang benar-benar dikirim.
+            Pasar Pagi adalah demo portofolio. Tidak ada pesanan, pembayaran,
+            atau WhatsApp yang benar-benar dikirim.
           </DialogDescription>
-          <Button type="button" size="pill" className="mt-2 w-full" onClick={() => setOpen(false)}>
+          <Button
+            type="button"
+            size="pill"
+            className="mt-2 w-full"
+            onClick={() => setOpen(false)}
+          >
             Mengerti
           </Button>
         </DialogContent>
@@ -52,6 +57,9 @@ export function PortfolioNoticeProvider({ children }: { children: ReactNode }) {
 
 export function usePortfolioNotice() {
   const context = useContext(PortfolioNoticeContext);
-  if (!context) throw new Error("usePortfolioNotice must be used inside PortfolioNoticeProvider");
+  if (!context)
+    throw new Error(
+      "usePortfolioNotice must be used inside PortfolioNoticeProvider",
+    );
   return context;
 }
