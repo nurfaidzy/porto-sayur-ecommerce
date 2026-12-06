@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Host_Grotesk } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const host = Host_Grotesk({
-  variable: "--font-host",
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 // GANTI domain saat produksi.
@@ -12,16 +13,16 @@ const base = "https://pasar-pagi.example";
 
 export const metadata: Metadata = {
   metadataBase: new URL(base),
-  title: "Pasar Pagi — Sayur segar untuk dapur Jogja",
+  title: "Pasar Pagi — Kebutuhan dapur dari petani & toko Jogja",
   description:
-    "Sayur dari kebun Sleman dan Jogja, dipetik 04.30, diantar hari yang sama untuk pesanan sebelum 14.00. Mulai Rp5.000.",
+    "Sayur, bumbu, dan alat dapur dari petani serta toko Sleman–Jogja. Satu keranjang, antar kurir instan atau penjual sendiri. Mulai Rp5.000.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "id_ID",
     siteName: "Pasar Pagi",
     url: "/",
-    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Pasar Pagi — sayur segar dari Sleman dan Jogja" }],
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Pasar Pagi — kebutuhan dapur dari petani dan toko Sleman–Jogja" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -34,12 +35,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f7f7f7",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" data-type="product" className={`${host.variable} h-full antialiased`}>
+    <html lang="id" data-type="product" className={`${jakarta.variable} h-full antialiased`}>
       <body className="min-h-full bg-canvas text-ink">{children}</body>
     </html>
   );

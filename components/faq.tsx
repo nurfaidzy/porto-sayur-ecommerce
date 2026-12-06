@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { PlusIcon } from "@/components/icons";
 
 type Item = { q: string; a: string };
 
@@ -32,9 +33,9 @@ export function Faq({ items }: { items: Item[] }) {
                   aria-hidden="true"
                   animate={{ rotate: isOpen ? 45 : 0 }}
                   transition={spring}
-                  className="text-xl leading-none text-mute"
+                  className="grid size-6 shrink-0 place-items-center text-mute"
                 >
-                  +
+                  <PlusIcon className="size-5" />
                 </motion.span>
               </button>
             </h3>

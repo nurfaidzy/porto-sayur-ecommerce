@@ -1,4 +1,4 @@
-import { products } from "@/lib/products";
+import { products, sellerOf } from "@/lib/catalog";
 import { site } from "@/lib/site";
 
 // GANTI domain saat produksi.
@@ -38,12 +38,13 @@ export function StructuredData({ faq }: { faq: { q: string; a: string }[] }) {
         name: "Sayur harian",
         itemListElement: products.map((product) => ({
           "@type": "Offer",
-          price: product.price,
+          price: product.flash?.price ?? product.price,
           priceCurrency: "IDR",
           itemOffered: {
             "@type": "Product",
             name: product.name,
             image: `${base}${product.image}`,
+            brand: { "@type": "Brand", name: sellerOf(product).name },
             description: `${product.note}. ${product.unit}.`,
           },
         })),

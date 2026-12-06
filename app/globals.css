@@ -1,17 +1,22 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-canvas: #f7f7f7;
-  --color-surface: #ebebeb;
-  --color-ink: #0d2a1c;
-  --color-accent: #f6e016;
-  --color-mute: #3f4a43;
-  --color-line: #dedede;
-  --color-line-strong: #8a8a8a;
-  --color-danger: #a3231a;
+  --color-canvas: #ffffff;
+  --color-paper: #ffffff;
+  --color-surface: #f7fbf8;
+  --color-mint: #eefaf3;
+  --color-surface-warm: #fbf6e8;
+  --color-primary: #0a6349;
+  --color-primary-hover: #08543e;
+  --color-ink: #10241c;
+  --color-accent: #f0d77a;
+  --color-mute: #4b564d;
+  --color-line: #e2e9e4;
+  --color-line-strong: #cfded4;
+  --color-danger: #a34a3f;
 
-  --font-sans: var(--font-host);
-  --font-display: var(--font-host);
+  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-jakarta);
 }
 
 @layer base {
@@ -22,7 +27,7 @@
   body {
     background-color: var(--color-canvas);
     color: var(--color-ink);
-    font-family: var(--font-host), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
     font-weight: 400;
   }
 
@@ -32,7 +37,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 2px solid var(--color-primary);
     outline-offset: 3px;
   }
 
@@ -90,5 +95,12 @@
 
   &:active {
     transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift:hover,
+  .zoom:hover {
+    transform: none;
   }
 }

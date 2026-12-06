@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { formatPrice, type Product } from "@/lib/products";
+import { formatPrice, productPrice, sellerOf, type Product } from "@/lib/catalog";
 import { useCart } from "@/components/cart";
+import { ChevronRightIcon, CloseIcon, MinusIcon, PlusIcon } from "@/components/icons";
 import { useFocusTrap } from "@/components/use-focus-trap";
 
 export function ProductDialog({
@@ -26,15 +27,13 @@ export function ProductDialog({
           exit={{ opacity: 0 }}
           transition={{ duration: reduce ? 0 : 0.18 }}
         >
-          <button
-            type="button"
-            aria-label="Tutup detail sayur"
+          <div
+            aria-hidden="true"
             onClick={onClose}
-            className="absolute inset-0 h-full w-full cursor-default bg-ink/40"
+            className="absolute inset-0 cursor-default bg-ink/40"
           />
-
           <ProductDetail
-            key={product.slug}
+            key={product.id}
             product={product}
             onClose={onClose}
             reduce={Boolean(reduce)}
@@ -55,11 +54,13 @@ function ProductDetail({
   reduce: boolean;
 }) {
   const cart = useCart();
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
+  const seller = sellerOf(product);
+  const ref = useRef<HTMLDivElement>(null);
   const [qty, setQty] = useState(1);
+  const price = productPrice(product);
+  const maxQty = 99;
 
-  useFocusTrap(panelRef, true, onClose);
+  useFocusTrap(ref, true, onClose);
 
   useEffect(() => {
     const previous = document.body.style.overflow;
@@ -71,7 +72,7 @@ function ProductDetail({
 
   return (
     <motion.div
-      ref={panelRef}
+      ref={ref}
       role="dialog"
       aria-modal="true"
       aria-labelledby="product-title"
@@ -86,76 +87,102 @@ function ProductDetail({
           <h2 id="product-title" className="font-display text-2xl font-medium tracking-[-0.02em]">
             {product.name}
           </h2>
-          <p className="mt-1 text-sm text-mute">{product.note}</p>
+          <a
+            href={`/toko/${seller.slug}`}
+            className="mt-1 inline-flex items-center gap-1 text-sm text-mute hover:text-ink"
+          >
+            {seller.name}
+            <ChevronRightIcon className="size-4" />
+          </a>
         </div>
         <button
-          ref={closeRef}
           type="button"
           onClick={onClose}
-          aria-label="Tutup detail sayur"
-          className="grid size-11 shrink-0 place-items-center rounded-md border border-line-strong text-lg leading-none transition-colors hover:border-ink"
+          aria-label="Tutup detail produk"
+          className="grid size-11 shrink-0 place-items-center rounded-full text-mute transition-colors hover:bg-surface hover:text-ink active:scale-[0.94]"
         >
-          ×
+          <CloseIcon className="size-5" />
         </button>
       </div>
 
-      <div>
-        <Image
-          src={product.image}
-          alt={product.alt}
-          width={900}
-          height={700}
-          className="aspect-[4/3] w-full object-cover"
-          sizes="(min-width: 640px) 512px, 100vw"
-        />
-      </div>
+      <Image
+        src={product.image}
+        alt={product.name}
+        width={900}
+        height={900}
+        className="aspect-[4/3] w-full object-cover"
+        sizes="(min-width: 640px) 512px, 100vw"
+      />
 
-      <div className="px-5 py-4">
-        <p className="text-lg font-medium tabular-nums">
-          {formatPrice(product.price)}
-          <span className="text-sm font-normal text-mute">
-            {" "}
-            / {product.unit.replace(/^1\s+/, "")}
-          </span>
-        </p>
+      <div className="px-5 pt-4 pb-5">
+        <div className="flex items-baseline gap-2">
+          <p className="font-display text-2xl font-medium tabular-nums">{formatPrice(price)}</p>
+          <p className="text-sm text-mute">/{product.unit}</p>
+        </div>
 
-        <div className="mt-4 flex items-center gap-4">
-          <div className="flex items-center gap-1">
+        <p className="mt-2 text-sm leading-relaxed text-mute">{product.note}</p>
+        {product.bundle ? (
+          <p className="mt-1 text-sm text-mute">Isi: {product.bundle.join(", ")}.</p>
+        ) : null}
+
+        <dl className="mt-5 divide-y divide-line border-y border-line text-sm">
+          <div className="flex gap-4 py-2.5">
+            <dt className="w-16 shrink-0 text-mute">Lokasi</dt>
+            <dd>
+              {seller.area}, {seller.city}
+            </dd>
+          </div>
+          <div className="flex gap-4 py-2.5">
+            <dt className="w-16 shrink-0 text-mute">Panen</dt>
+            <dd>{seller.schedule}</dd>
+          </div>
+          <div className="flex gap-4 py-2.5">
+            <dt className="w-16 shrink-0 text-mute">Kirim</dt>
+            <dd>Kurir instan atau antar {seller.type === "Toko dapur" ? "toko" : "petani"}.</dd>
+          </div>
+        </dl>
+
+        <div className="mt-5 flex items-center justify-between gap-4">
+          <div className="inline-flex overflow-hidden rounded-xl border border-line-strong">
             <button
               type="button"
               onClick={() => setQty((value) => Math.max(1, value - 1))}
+              disabled={qty <= 1}
               aria-label={`Kurangi jumlah ${product.name}`}
-              className="grid size-11 place-items-center rounded-md border border-line-strong text-lg leading-none hover:border-ink"
+              className="grid size-11 place-items-center text-ink transition-colors hover:bg-surface active:scale-[0.94] disabled:text-mute/40"
             >
-              −
+              <MinusIcon className="size-4" />
             </button>
-            <span className="w-10 text-center font-medium tabular-nums">{qty}</span>
+            <span className="flex h-11 min-w-16 items-center justify-center border-x border-line-strong px-3">
+              <span className="flex items-baseline gap-1 text-base leading-none font-medium tabular-nums">
+                {qty}
+                <span className="text-xs leading-none font-normal text-mute">{product.unit}</span>
+              </span>
+            </span>
             <button
               type="button"
-              onClick={() => setQty((value) => Math.min(99, value + 1))}
-              disabled={qty >= 99}
-              aria-label={qty >= 99 ? "Jumlah sudah maksimal" : `Tambah jumlah ${product.name}`}
-              className="grid size-11 place-items-center rounded-md border border-line-strong text-lg leading-none hover:border-ink disabled:opacity-40"
+              onClick={() => setQty((value) => Math.min(maxQty, value + 1))}
+              disabled={qty >= maxQty}
+              aria-label={qty >= maxQty ? "Jumlah sudah maksimal" : `Tambah jumlah ${product.name}`}
+              className="grid size-11 place-items-center text-ink transition-colors hover:bg-surface active:scale-[0.94] disabled:text-mute/40"
             >
-              +
+              <PlusIcon className="size-4" />
             </button>
           </div>
-          {qty > 1 ? (
-            <p className="ml-auto text-sm tabular-nums text-mute">
-              Total {formatPrice(product.price * qty)}
-            </p>
-          ) : null}
+          <p className="text-sm tabular-nums text-mute">
+            Total <span className="font-medium text-ink">{formatPrice(price * qty)}</span>
+          </p>
         </div>
 
         <button
           type="button"
           onClick={() => {
-            cart.add(product.slug, qty);
+            cart.add(product.id, qty);
             onClose();
           }}
-          className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-md bg-ink px-4 text-sm font-medium text-canvas"
+          className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-primary px-4 text-sm font-medium text-canvas transition-transform active:scale-[0.99]"
         >
-          Tambah ke pesanan
+          Tambah ke keranjang · {formatPrice(price * qty)}
         </button>
       </div>
     </motion.div>

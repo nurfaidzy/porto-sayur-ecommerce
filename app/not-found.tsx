@@ -6,12 +6,12 @@ import { waLink } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Halaman tidak ditemukan — Pasar Pagi",
-  description: "Halaman yang kamu cari tidak ada. Kembali ke etalase Pasar Pagi atau pesan sayur lewat WhatsApp.",
+  description: "Halaman yang kamu cari tidak ada. Kembali ke katalog Pasar Pagi atau tanya penjual lewat WhatsApp.",
 };
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[1280px] flex-col px-5 py-6 sm:px-8">
+    <main className="mx-auto flex min-h-dvh max-w-[1240px] flex-col px-5 py-6 sm:px-8">
       <Link href="/" className="font-display text-base text-ink">
         Pasar Pagi
       </Link>
@@ -22,8 +22,8 @@ export default function NotFound() {
           Halaman tidak ditemukan
         </h1>
         <p className="mt-4 max-w-md leading-relaxed text-mute">
-          Alamat ini tidak ada atau sudah dipindah. Sayurnya tetap segar — balik ke etalase,
-          atau langsung pesan lewat WhatsApp.
+          Alamat ini tidak ada atau sudah dipindah. Balik ke katalog, atau tanya penjual
+          lewat WhatsApp.
         </p>
 
         <div className="mt-8 flex flex-wrap gap-3">
@@ -31,13 +31,13 @@ export default function NotFound() {
             Kembali ke beranda
           </Link>
           <a
-            href={waLink("Halo Pasar Pagi, saya mau pesan sayur hari ini.")}
+            href={waLink("Halo Pasar Pagi, saya mau tanya stok hari ini.")}
             target="_blank"
             rel="noopener noreferrer"
             className={buttonClass({ variant: "outline", size: "md" })}
           >
             <WhatsAppIcon className="size-4" />
-            Pesan via WhatsApp
+            Tanya via WhatsApp
           </a>
         </div>
       </div>

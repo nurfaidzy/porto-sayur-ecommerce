@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { sellers } from "@/lib/catalog";
 
 export const dynamic = "force-static";
 
@@ -13,5 +14,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1,
     },
+    ...sellers.map((seller) => ({
+      url: `${base}/toko/${seller.slug}/`,
+      lastModified: new Date(),
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
   ];
 }
