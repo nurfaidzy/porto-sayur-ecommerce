@@ -19,6 +19,7 @@ import { ArrowRightIcon, PlusIcon } from "@/components/icons";
 import { CartBar } from "@/components/cart-bar";
 import { ProductCard } from "@/components/product-card";
 import { ProductDialog } from "@/components/product-dialog";
+import { SubscriptionDialog } from "@/components/subscription-dialog";
 
 export function MarketplaceHome() {
   const { location } = useLocation();
@@ -26,6 +27,7 @@ export function MarketplaceHome() {
   const [category, setCategory] = useState<CategoryId | "semua">("semua");
   const [selected, setSelected] = useState<Product | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [subscriptionOpen, setSubscriptionOpen] = useState(false);
   const railRef = useRef<HTMLUListElement>(null);
 
   const localProducts = useMemo(() => productsInLocation(location.id), [location.id]);
@@ -35,7 +37,10 @@ export function MarketplaceHome() {
   const seasonal = ["kentang", "buncis", "sawi", "terong", "jagung", "labu-siam"]
     .map((id) => localProducts.find((product) => product.id === id))
     .filter((product): product is Product => Boolean(product));
-  const packages = localProducts.filter((product) => product.category === "paket");
+  const packages = useMemo(
+    () => localProducts.filter((product) => product.category === "paket"),
+    [localProducts],
+  );
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -356,6 +361,31 @@ export function MarketplaceHome() {
         </div>
       </section>
 
+      <section id="langganan" className="scroll-mt-[4.5rem] border-b border-line bg-surface-warm">
+        <div className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8 sm:py-20">
+          <div className="flex flex-col gap-6 rounded-[28px] bg-primary px-6 py-8 text-canvas sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <div>
+              <p className="text-xs font-semibold text-accent">Langganan rutin</p>
+              <h2 className="mt-2 max-w-xl font-display text-3xl font-bold tracking-[-0.04em] sm:text-4xl">
+                Bahan dapur datang tanpa perlu diingat
+              </h2>
+              <p className="mt-3 max-w-xl leading-relaxed text-canvas">
+                Pilih paket, hari antar, dan alamat. Demo ini menyiapkan pesan WhatsApp untuk
+                penjual; belum ada penagihan atau pengingat otomatis.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSubscriptionOpen(true)}
+              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-ink transition-transform active:scale-[0.97]"
+            >
+              Atur langganan
+              <ArrowRightIcon className="size-4" />
+            </button>
+          </div>
+        </div>
+      </section>
+
       <section id="penjual" className="scroll-mt-[4.5rem] border-b border-line">
         <div className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8 sm:py-20">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -517,6 +547,11 @@ export function MarketplaceHome() {
 
       <CartBar />
       <ProductDialog product={selected} onClose={() => setSelected(null)} />
+      <SubscriptionDialog
+        open={subscriptionOpen}
+        onClose={() => setSubscriptionOpen(false)}
+        packages={packages}
+      />
     </>
   );
 }

@@ -325,4 +325,4 @@ Warm, direct, local. Sentence case. Short verbs. Name the buyer’s task, not th
 
 ## 13. Open Gaps
 
-The current Next.js implementation still follows the previous Warm Market direction (cream canvas, butter panel, ruled seller rows). The tokens and components above are the normative direction for the next UI migration; do not treat the current page as a reference for colors or density.
+The Bright Grocer direction is implemented: white canvas, mint hero, forest primary, butter accent, Plus Jakarta Sans, photo categories, seller cards, seasonal rail, and cooking bundles. Remaining gaps: product photographs mix studio white with wooden-table shots; bundle images are composites of ingredient photographs, not single package photographs; subscription is a WhatsApp demo without recurring billing; cart state is in-memory and resets on reload; automated interaction tests are not yet present.
