@@ -86,7 +86,7 @@ function ProductDetail({
           alt={product.name}
           width={900}
           height={900}
-          className="aspect-[4/3] h-full w-full object-cover sm:aspect-square sm:h-auto"
+          className="aspect-[4/3] h-full w-full object-cover sm:aspect-auto sm:h-full"
           sizes="(min-width: 640px) 40vw, 100vw"
         />
       </div>
