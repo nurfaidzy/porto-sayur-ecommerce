@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { cn } from "@/lib/utils";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -40,7 +41,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" data-type="product" className={`${jakarta.variable} h-full antialiased`}>
+    <html lang="id" data-type="product" className={cn("h-full", "antialiased", jakarta.variable, "font-sans")}>
       <body className="min-h-full bg-canvas text-ink">{children}</body>
     </html>
   );

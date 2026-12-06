@@ -1,45 +1,54 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useDragControls, useReducedMotion } from "motion/react";
 import { groupTotals, useCart } from "@/components/cart";
-import { useFocusTrap } from "@/components/use-focus-trap";
 import { CloseIcon, MinusIcon, PlusIcon, WhatsAppIcon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Textarea } from "@/components/ui/textarea";
 import {
   deliveryOptions,
   formatPrice,
   freeShippingMin,
   minOrder,
   productPrice,
+  products,
 } from "@/lib/catalog";
 import { site, waLink } from "@/lib/site";
 
 type Errors = Partial<Record<"name" | "phone" | "address", string>>;
 
-function useIsDesktop() {
-  const [isDesktop, setIsDesktop] = useState(false);
-
-  useEffect(() => {
-    const query = window.matchMedia("(min-width: 640px)");
-    const update = () => setIsDesktop(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-
-  return isDesktop;
-}
 
 export function CartSheet() {
   const cart = useCart();
   const { isOpen, closeCart } = cart;
-  const reduce = useReducedMotion();
-  const isDesktop = useIsDesktop();
-  const dragControls = useDragControls();
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
   const [step, setStep] = useState<"cart" | "checkout" | "sent">("cart");
   const [sellerId, setSellerId] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -51,23 +60,24 @@ export function CartSheet() {
   const [voucherInput, setVoucherInput] = useState("");
   const [voucherMessage, setVoucherMessage] = useState("");
 
-  useFocusTrap(panelRef, isOpen, closeCart);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (isOpen) titleRef.current?.focus();
-  }, [step, isOpen]);
+  function handleOpenChange(next: boolean) {
+    if (next) return;
+    setStep("cart");
+    setSellerId(null);
+    setErrors({});
+    setWaHref("");
+    setVoucherMessage("");
+    closeCart();
+  }
 
   const group = cart.groups.find((item) => item.seller.id === sellerId) ?? null;
   const totals = group ? groupTotals(group, cart.voucher, cart.methods[group.seller.id]) : null;
+  const crossSell = useMemo(() => {
+    const ids = new Set(cart.lines.flatMap((line) => line.product.pairsWith ?? []));
+    return products
+      .filter((product) => ids.has(product.id) && !cart.items[product.id])
+      .slice(0, 3);
+  }, [cart.lines, cart.items]);
 
   function startCheckout(nextSellerId: string) {
     setSellerId(nextSellerId);
@@ -139,112 +149,46 @@ export function CartSheet() {
   }
 
   return (
-    <AnimatePresence
-      onExitComplete={() => {
-        setStep("cart");
-        setSellerId(null);
-        setErrors({});
-        setWaHref("");
-        setVoucherMessage("");
-      }}
-    >
-      {cart.isOpen ? (
-        <motion.div
-          key="cart"
-          className="fixed inset-0 z-[60]"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: reduce ? 0 : 0.18 }}
-        >
-          <div
-            aria-hidden="true"
-            onClick={closeCart}
-            className="absolute inset-0 cursor-default bg-ink/50"
-          />
-
-          <motion.div
-            ref={panelRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="cart-title"
-            initial={
-              reduce
-                ? { opacity: 1 }
-                : { opacity: 0, y: isDesktop ? 0 : 32, x: isDesktop ? 32 : 0 }
-            }
-            animate={{ opacity: 1, x: 0, y: 0 }}
-            exit={
-              reduce
-                ? { opacity: 0 }
-                : {
-                    opacity: 0,
-                    y: isDesktop ? 0 : "100%",
-                    x: isDesktop ? "100%" : 0,
-                  }
-            }
-            transition={reduce ? { duration: 0 } : { type: "spring", bounce: 0, duration: 0.34 }}
-            drag={isDesktop || reduce ? false : "y"}
-            dragControls={dragControls}
-            dragListener={false}
-            dragConstraints={{ top: 0, bottom: 0 }}
-            dragElastic={0.08}
-            dragSnapToOrigin
-            dragMomentum={false}
-            onDragEnd={(_, info) => {
-              if (!isDesktop && !reduce && (info.offset.y > 120 || info.velocity.y > 700)) {
-                closeCart();
-              }
-            }}
-            className="absolute inset-x-0 bottom-0 flex max-h-[92dvh] flex-col rounded-t-xl border border-line bg-canvas sm:inset-y-0 sm:right-0 sm:left-auto sm:max-h-none sm:w-[480px] sm:rounded-none sm:border-y-0 sm:border-r-0"
-          >
-            <div
-              aria-hidden="true"
-              onPointerDown={(event) => {
-                if (!isDesktop && !reduce) dragControls.start(event);
-              }}
-              className="mx-auto mt-1 flex h-11 w-14 shrink-0 touch-none items-center justify-center sm:hidden"
+    <Sheet open={isOpen} onOpenChange={handleOpenChange}>
+      <SheetContent
+        side="right"
+        showCloseButton={false}
+        className="w-full max-w-full gap-0 border-l border-border bg-background p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-[480px] sm:max-w-[480px]"
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
+          <div>
+            <SheetTitle className="font-display text-xl font-semibold tracking-[-0.02em]">
+              {step === "cart"
+                ? "Keranjang"
+                : step === "checkout"
+                  ? "Pengiriman"
+                  : "Pesanan belum terkirim"}
+            </SheetTitle>
+            <SheetDescription className="mt-0.5 text-sm text-muted-foreground">
+              {step === "cart"
+                ? cart.count === 0
+                  ? "Belum ada produk di keranjang."
+                  : `${cart.count} item dari ${cart.groups.length} penjual`
+                : step === "checkout"
+                  ? group
+                    ? `${group.count} item · ${group.seller.city}`
+                    : "Isi data pengiriman"
+                  : group
+                    ? `Pesanan ke ${group.seller.name}`
+                    : "Tekan kirim di WhatsApp untuk mengirim pesanan."}
+            </SheetDescription>
+          </div>
+          <SheetClose asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-touch"
+              aria-label="Tutup keranjang"
             >
-              <span className="h-1 w-10 rounded-full bg-line-strong" />
-            </div>
-            <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
-              <div>
-                <h2
-                  ref={titleRef}
-                  tabIndex={-1}
-                  id="cart-title"
-                  className="font-display text-xl font-medium tracking-[-0.02em] outline-none"
-                >
-                  {step === "cart"
-                    ? "Keranjang"
-                    : step === "checkout"
-                      ? "Pengiriman"
-                      : "Pesanan belum terkirim"}
-                </h2>
-                <p className="mt-0.5 text-sm text-mute">
-                  {step === "cart"
-                    ? cart.count === 0
-                      ? "Belum ada produk di keranjang."
-                      : `${cart.count} item dari ${cart.groups.length} penjual`
-                    : step === "checkout"
-                      ? group
-                        ? `${group.count} item · ${group.seller.city}`
-                        : "Isi data pengiriman"
-                      : group
-                        ? `Pesanan ke ${group.seller.name}`
-                        : "Tekan kirim di WhatsApp untuk mengirim pesanan."}
-                </p>
-              </div>
-              <button
-                ref={closeRef}
-                type="button"
-                onClick={closeCart}
-                aria-label="Tutup keranjang"
-                className="grid size-11 shrink-0 place-items-center rounded-full border border-line text-ink transition-colors hover:border-ink active:scale-[0.94]"
-              >
-                <CloseIcon className="size-5" />
-              </button>
-            </div>
+              <CloseIcon className="size-5" />
+            </Button>
+          </SheetClose>
+        </div>
 
             <p className="sr-only" aria-live="polite">
               {cart.count} item dari {cart.groups.length} penjual, subtotal {formatPrice(cart.subtotal)}.
@@ -259,52 +203,51 @@ export function CartSheet() {
                     <p className="mt-1 text-sm text-mute">
                       Tambah sayur atau alat dapur, lalu kembali ke sini.
                     </p>
-                    <button
+                    <Button
                       type="button"
+                      size="pill"
                       onClick={() => {
                         closeCart();
                         document.getElementById("sayur")?.scrollIntoView();
                       }}
-                      className="mt-5 inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-medium text-canvas"
+                      className="mt-5"
                     >
                       Pilih produk
-                    </button>
+                    </Button>
                   </div>
                 ) : (
                   <>
                     <form onSubmit={applyVoucher}>
-                      <label htmlFor="voucher" className="text-sm font-medium">
+                      <Label htmlFor="voucher" className="text-sm font-medium">
                         Kode voucher
-                      </label>
+                      </Label>
                       <div className="mt-1 flex gap-2">
-                        <input
+                        <Input
                           id="voucher"
                           value={voucherInput}
                           onChange={(event) => setVoucherInput(event.target.value)}
                           placeholder="Masukkan kode"
-                          className="h-11 min-w-0 flex-1 rounded-xl border border-line-strong bg-paper px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                          className="h-11 min-w-0 flex-1"
                         />
-                        <button
-                          type="submit"
-                          className="inline-flex min-h-11 shrink-0 items-center rounded-xl border border-line-strong px-3 text-sm font-medium hover:border-ink"
-                        >
+                        <Button type="submit" variant="outline" className="h-11 shrink-0 px-3">
                           Pakai
-                        </button>
+                        </Button>
                       </div>
-                      <p className="mt-1 text-xs text-mute">Kode demo: PAGI10</p>
+                      <p className="mt-1 text-xs text-muted-foreground">Kode demo: PAGI10</p>
                     </form>
                     {cart.voucher ? (
                       <p className="mt-2 flex items-center justify-between gap-3 text-sm text-mute">
                         <span>
                           Voucher <span className="font-medium text-ink">{cart.voucher}</span> aktif.
                         </span>
-                        <button
+                        <Button
                           type="button"
+                          variant="link"
                           onClick={cart.clearVoucher}
-                          className="inline-flex min-h-9 items-center underline underline-offset-4 hover:text-ink"
+                          className="min-h-9 px-0"
                         >
                           Lepas
-                        </button>
+                        </Button>
                       </p>
                     ) : null}
                     {voucherMessage ? (
@@ -330,10 +273,10 @@ export function CartSheet() {
                         const methods = deliveryOptions(item.seller);
                         const belowMin = item.subtotal < minOrder;
                         return (
-                          <section
+                          <Card
                             key={item.seller.id}
                             aria-label={`Pesanan dari ${item.seller.name}`}
-                            className="rounded-2xl border border-line bg-paper p-4"
+                            className="gap-3 rounded-2xl border-border bg-card p-4 py-4 ring-0"
                           >
                             <div className="flex items-start justify-between gap-3">
                               <div>
@@ -363,20 +306,24 @@ export function CartSheet() {
                                       {formatPrice(productPrice(product))} / {product.unit}
                                     </p>
                                     <div className="mt-1 flex items-center gap-1">
-                                      <button
+                                      <Button
                                         type="button"
+                                        variant="outline"
+                                        size="icon-touch"
                                         onClick={() => cart.dec(product.id)}
                                         disabled={qty <= 1}
                                         aria-label={`Kurangi ${product.name}`}
-                                        className="grid size-11 shrink-0 place-items-center rounded-xl border border-line-strong text-ink transition-transform hover:border-ink active:scale-[0.94] disabled:text-mute/40"
+                                        className="rounded-xl"
                                       >
                                         <MinusIcon className="size-4" />
-                                      </button>
+                                      </Button>
                                       <span className="grid h-11 w-7 place-items-center text-sm leading-none font-medium tabular-nums">
                                         {qty}
                                       </span>
-                                      <button
+                                      <Button
                                         type="button"
+                                        variant="outline"
+                                        size="icon-touch"
                                         onClick={() => cart.inc(product.id)}
                                         disabled={qty >= 99}
                                         aria-label={
@@ -384,18 +331,19 @@ export function CartSheet() {
                                             ? `Jumlah ${product.name} sudah maksimal`
                                             : `Tambah ${product.name}`
                                         }
-                                        className="grid size-11 shrink-0 place-items-center rounded-xl border border-line-strong text-ink transition-transform hover:border-ink active:scale-[0.94] disabled:opacity-40"
+                                        className="rounded-xl"
                                       >
                                         <PlusIcon className="size-4" />
-                                      </button>
-                                      <button
+                                      </Button>
+                                      <Button
                                         type="button"
+                                        variant="link"
                                         onClick={() => cart.remove(product.id)}
                                         aria-label={`Hapus ${product.name} dari keranjang`}
-                                        className="ml-auto inline-flex min-h-11 items-center px-2 text-sm text-mute underline underline-offset-4 hover:text-ink"
+                                        className="ml-auto min-h-11 px-2"
                                       >
                                         Hapus
-                                      </button>
+                                      </Button>
                                     </div>
                                   </div>
                                   <p className="shrink-0 text-sm font-medium tabular-nums">
@@ -405,24 +353,29 @@ export function CartSheet() {
                               ))}
                             </ul>
 
-                            <label
-                              htmlFor={`method-${item.seller.id}`}
-                              className="mt-3 block text-sm font-medium"
-                            >
-                              Pengiriman
-                            </label>
-                            <select
-                              id={`method-${item.seller.id}`}
-                              value={itemTotals.method.id}
-                              onChange={(event) => cart.setMethod(item.seller.id, event.target.value)}
-                              className="mt-1 h-11 w-full rounded-xl border border-line-strong bg-canvas px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                            >
-                              {methods.map((method) => (
-                                <option key={method.id} value={method.id}>
-                                  {method.label} · {method.eta}
-                                </option>
-                              ))}
-                            </select>
+                            <Field className="mt-3">
+                              <FieldLabel htmlFor={`method-${item.seller.id}`}>Pengiriman</FieldLabel>
+                              <Select
+                                value={itemTotals.method.id}
+                                onValueChange={(value) => cart.setMethod(item.seller.id, value)}
+                              >
+                                <SelectTrigger
+                                  id={`method-${item.seller.id}`}
+                                  className="mt-1 h-11 w-full"
+                                >
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectGroup>
+                                    {methods.map((method) => (
+                                      <SelectItem key={method.id} value={method.id}>
+                                        {method.label} · {method.eta}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectGroup>
+                                </SelectContent>
+                              </Select>
+                            </Field>
                             <p className="mt-1 text-xs text-mute">
                               Ongkir dihitung dari jarak lapak; alamat diisi saat checkout.
                             </p>
@@ -462,27 +415,72 @@ export function CartSheet() {
                                 (minimum {formatPrice(minOrder)} sebelum ongkir).
                               </p>
                             ) : null}
-                            <button
+                            <Button
                               type="button"
+                              size="pill"
                               disabled={belowMin}
                               aria-describedby={belowMin ? `min-${item.seller.id}` : undefined}
                               onClick={() => startCheckout(item.seller.id)}
-                              className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-primary px-4 text-sm font-medium text-canvas disabled:cursor-not-allowed disabled:border disabled:border-line disabled:bg-surface disabled:text-mute"
+                              className="mt-3 w-full disabled:bg-muted disabled:text-muted-foreground"
                             >
                               Checkout lapak ini
-                            </button>
-                          </section>
+                            </Button>
+                          </Card>
                         );
                       })}
                     </div>
 
-                    <button
+                    {crossSell.length ? (
+                      <section aria-labelledby="cart-cross-sell" className="mt-4">
+                        <div className="flex items-baseline justify-between gap-3">
+                          <h3 id="cart-cross-sell" className="text-sm font-semibold">
+                            Lengkapi pesanan
+                          </h3>
+                          <p className="text-xs text-mute">Bahan pendamping</p>
+                        </div>
+                        <ul className="mt-2 divide-y divide-line rounded-2xl border border-line bg-paper">
+                          {crossSell.map((product) => (
+                            <li key={product.id} className="flex items-center gap-3 p-3">
+                              <span className="size-10 shrink-0 overflow-hidden rounded-lg bg-surface">
+                                <Image
+                                  src={product.thumb}
+                                  alt=""
+                                  width={160}
+                                  height={160}
+                                  className="size-full object-cover"
+                                />
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-sm font-semibold">
+                                  {product.name}
+                                </span>
+                                <span className="mt-0.5 block text-xs text-mute">
+                                  {formatPrice(productPrice(product))} / {product.unit}
+                                </span>
+                              </span>
+                              <Button
+                                type="button"
+                                variant="butter"
+                                size="icon-touch"
+                                onClick={() => cart.add(product.id, 1)}
+                                aria-label={`Tambah ${product.name}`}
+                              >
+                                <PlusIcon className="size-4" />
+                              </Button>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    ) : null}
+
+                    <Button
                       type="button"
+                      variant="ghost"
                       onClick={closeCart}
-                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-md text-sm text-mute hover:text-ink"
+                      className="mt-4 w-full"
                     >
                       Lanjut belanja
-                    </button>
+                    </Button>
                   </>
                 )
               ) : null}
@@ -496,13 +494,14 @@ export function CartSheet() {
                         {group.count} item · {group.seller.area}, {group.seller.city}
                       </p>
                     </div>
-                    <button
+                    <Button
                       type="button"
+                      variant="link"
                       onClick={() => setStep("cart")}
-                      className="inline-flex min-h-11 items-center text-sm text-mute underline underline-offset-4 hover:text-ink"
+                      className="min-h-11 px-0"
                     >
                       Ubah
-                    </button>
+                    </Button>
                   </div>
 
                   {Object.keys(errors).length > 0 ? (
@@ -511,9 +510,10 @@ export function CartSheet() {
                     </p>
                   ) : null}
                   <p className="mb-4 mt-4 text-sm text-mute">Isi semua kolom, kecuali catatan.</p>
-                  <div className="space-y-4">
-                    <Field label="Nama penerima" error={errors.name} htmlFor="name">
-                      <input
+                  <FieldGroup className="mt-4 gap-4">
+                    <Field data-invalid={Boolean(errors.name)}>
+                      <FieldLabel htmlFor="name">Nama penerima</FieldLabel>
+                      <Input
                         id="name"
                         name="name"
                         autoComplete="name"
@@ -522,14 +522,16 @@ export function CartSheet() {
                           setName(event.target.value);
                           if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
                         }}
-                        className="h-11 w-full rounded-xl border border-line-strong bg-paper px-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                        className="mt-1 min-h-11"
                         aria-invalid={Boolean(errors.name)}
                         aria-describedby={errors.name ? "name-error" : undefined}
                       />
+                      <FieldError id="name-error">{errors.name}</FieldError>
                     </Field>
 
-                    <Field label="Nomor WhatsApp" error={errors.phone} htmlFor="phone">
-                      <input
+                    <Field data-invalid={Boolean(errors.phone)}>
+                      <FieldLabel htmlFor="phone">Nomor WhatsApp</FieldLabel>
+                      <Input
                         id="phone"
                         name="phone"
                         type="tel"
@@ -541,76 +543,76 @@ export function CartSheet() {
                           setPhone(event.target.value);
                           if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
                         }}
-                        className="h-11 w-full rounded-xl border border-line-strong bg-paper px-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                        className="mt-1 min-h-11"
                         aria-invalid={Boolean(errors.phone)}
                         aria-describedby={errors.phone ? "phone-error" : undefined}
                       />
+                      <FieldError id="phone-error">{errors.phone}</FieldError>
                     </Field>
 
-                    <Field label="Alamat pengantaran" error={errors.address} htmlFor="address">
-                      <textarea
+                    <Field data-invalid={Boolean(errors.address)}>
+                      <FieldLabel htmlFor="address">Alamat pengantaran</FieldLabel>
+                      <Textarea
                         id="address"
                         name="address"
                         autoComplete="street-address"
                         rows={3}
-                        style={{ resize: "none" }}
                         value={address}
                         onChange={(event) => {
                           setAddress(event.target.value);
                           if (errors.address) setErrors((prev) => ({ ...prev, address: undefined }));
                         }}
-                        className="w-full rounded-xl border border-line-strong bg-paper px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                        className="mt-1 min-h-24 resize-none"
                         aria-invalid={Boolean(errors.address)}
                         aria-describedby={errors.address ? "address-error" : undefined}
                       />
+                      <FieldError id="address-error">{errors.address}</FieldError>
                     </Field>
 
-                    <fieldset>
-                      <legend className="text-sm font-medium">Pengiriman dari penjual</legend>
-                      <div className="mt-2 grid gap-2">
+                    <FieldSet>
+                      <FieldLegend>Pengiriman dari penjual</FieldLegend>
+                      <RadioGroup
+                        value={totals.method.id}
+                        onValueChange={(value) => cart.setMethod(group.seller.id, value)}
+                        className="mt-2 gap-2"
+                      >
                         {deliveryOptions(group.seller).map((option) => (
-                          <label
+                          <Label
                             key={option.id}
+                            htmlFor={`method-${option.id}`}
                             className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-md border px-3 text-sm ${
                               totals.method.id === option.id
-                                ? "border-ink bg-surface"
-                                : "border-line-strong"
+                                ? "border-primary bg-secondary"
+                                : "border-border"
                             }`}
                           >
                             <span className="flex items-center gap-2">
-                              <input
-                                type="radio"
-                                name="method"
-                                value={option.id}
-                                checked={totals.method.id === option.id}
-                                onChange={() => cart.setMethod(group.seller.id, option.id)}
-                                className="size-4 accent-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                              />
+                              <RadioGroupItem id={`method-${option.id}`} value={option.id} />
                               {option.label} · {option.eta}
                             </span>
-                            <span className="tabular-nums text-mute">
+                            <span className="tabular-nums text-muted-foreground">
                               {group.subtotal >= freeShippingMin
                                 ? "gratis"
                                 : formatPrice(option.fee)}
                             </span>
-                          </label>
+                          </Label>
                         ))}
-                      </div>
-                    </fieldset>
+                      </RadioGroup>
+                    </FieldSet>
 
-                    <Field label="Catatan (opsional)" htmlFor="note">
-                      <textarea
+                    <Field>
+                      <FieldLabel htmlFor="note">Catatan (opsional)</FieldLabel>
+                      <Textarea
                         id="note"
                         name="note"
                         rows={2}
-                        style={{ resize: "none" }}
                         placeholder="Contoh: bayam yang muda, antar setelah 10.00."
                         value={note}
                         onChange={(event) => setNote(event.target.value)}
-                        className="w-full rounded-xl border border-line-strong bg-paper px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                        className="mt-1 min-h-16 resize-none"
                       />
                     </Field>
-                  </div>
+                  </FieldGroup>
                 </form>
               ) : null}
 
@@ -666,22 +668,20 @@ export function CartSheet() {
                   </div>
 
                   <div className="sticky bottom-0 -mx-5 mt-5 border-t border-line bg-canvas px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-                    <a
-                      href={waHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-canvas"
-                    >
-                      <WhatsAppIcon className="size-4" />
-                      Buka WhatsApp
-                    </a>
-                    <button
+                    <Button asChild size="pill" className="w-full">
+                      <a href={waHref} target="_blank" rel="noopener noreferrer">
+                        <WhatsAppIcon className="size-4" />
+                        Buka WhatsApp
+                      </a>
+                    </Button>
+                    <Button
                       type="button"
+                      variant="ghost"
                       onClick={() => setStep("cart")}
-                      className="mt-2 inline-flex min-h-11 w-full items-center justify-center text-sm text-mute hover:text-ink"
+                      className="mt-2 w-full"
                     >
                       Kembali ke keranjang
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ) : null}
@@ -715,45 +715,13 @@ export function CartSheet() {
                   Berat, stok, dan ongkir dikonfirmasi penjual sebelum antar. Pesanan ini baru
                   terkirim setelah kamu menekan kirim di WhatsApp.
                 </p>
-                <button
-                  type="submit"
-                  form="checkout"
-                  className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-canvas"
-                >
+                <Button type="submit" form="checkout" size="pill" className="mt-3 w-full">
                   <WhatsAppIcon className="size-4" />
                   Kirim pesanan via WhatsApp
-                </button>
+                </Button>
               </div>
             ) : null}
-          </motion.div>
-        </motion.div>
-      ) : null}
-    </AnimatePresence>
-  );
-}
-
-function Field({
-  label,
-  htmlFor,
-  error,
-  children,
-}: {
-  label: string;
-  htmlFor: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <label htmlFor={htmlFor} className="text-sm font-medium">
-        {label}
-      </label>
-      <div className="mt-1">{children}</div>
-      {error ? (
-        <p id={`${htmlFor}-error`} role="alert" className="mt-1 text-sm text-danger">
-          {error}
-        </p>
-      ) : null}
-    </div>
+      </SheetContent>
+    </Sheet>
   );
 }

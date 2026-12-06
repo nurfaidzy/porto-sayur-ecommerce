@@ -6,6 +6,7 @@ import { LocationProvider } from "@/components/location";
 import { SellerProducts } from "@/components/seller-products";
 import { SearchProvider } from "@/components/search";
 import { SiteHeader } from "@/components/site-header";
+import { Button } from "@/components/ui/button";
 import {
   deliveryOptions,
   formatPrice,
@@ -70,20 +71,18 @@ export default async function SellerPage({ params }: { params: Promise<{ slug: s
                     <p className="mt-3 text-sm text-mute">Jadwal: {seller.schedule}</p>
 
                     <div className="mt-6 flex flex-wrap gap-3">
-                      <a
-                        href={waLink(`Halo ${seller.name}, saya mau tanya stok dan jadwal antar.`)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-canvas"
-                      >
-                        Chat penjual
-                      </a>
-                      <Link
-                        href="#produk"
-                        className="inline-flex min-h-11 items-center rounded-md border border-ink px-4 text-sm font-medium transition-colors hover:bg-primary hover:text-canvas"
-                      >
-                        Lihat produk
-                      </Link>
+                      <Button asChild size="pill">
+                        <a
+                          href={waLink(`Halo ${seller.name}, saya mau tanya stok dan jadwal antar.`)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Chat penjual
+                        </a>
+                      </Button>
+                      <Button asChild variant="outline" size="pill">
+                        <Link href="#produk">Lihat produk</Link>
+                      </Button>
                     </div>
                   </div>
 

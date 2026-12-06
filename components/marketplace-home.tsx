@@ -20,6 +20,10 @@ import { CartBar } from "@/components/cart-bar";
 import { ProductCard } from "@/components/product-card";
 import { ProductDialog } from "@/components/product-dialog";
 import { SubscriptionDialog } from "@/components/subscription-dialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 export function MarketplaceHome() {
   const { location } = useLocation();
@@ -76,22 +80,29 @@ export function MarketplaceHome() {
               Sayur segar, bumbu, dan alat dapur dari petani Sleman–Jogja. Antar 1–2 jam atau ambil
               sendiri.
             </p>
-            <ul className="mt-6 flex flex-wrap gap-2 text-xs">
-              <li className="rounded-full bg-paper px-3 py-2 font-medium">
-                <span className="tabular-nums">{localProducts.length}</span> produk lokal
+            <ul className="mt-6 flex flex-wrap gap-2">
+              <li>
+                <Badge variant="secondary" className="h-8 bg-card px-3 text-xs">
+                  <span className="tabular-nums">{localProducts.length}</span> produk lokal
+                </Badge>
               </li>
-              <li className="rounded-full bg-paper px-3 py-2 font-medium">
-                <span className="tabular-nums">{localSellers.length}</span> lapak
+              <li>
+                <Badge variant="secondary" className="h-8 bg-card px-3 text-xs">
+                  <span className="tabular-nums">{localSellers.length}</span> lapak
+                </Badge>
               </li>
-              <li className="rounded-full bg-paper px-3 py-2 font-medium">Antar 1–2 jam</li>
+              <li>
+                <Badge variant="secondary" className="h-8 bg-card px-3 text-xs">
+                  Antar 1–2 jam
+                </Badge>
+              </li>
             </ul>
-            <Link
-              href="#sayur"
-              className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-canvas transition-colors hover:bg-primary-hover active:scale-[0.98]"
-            >
-              Belanja sekarang
-              <ArrowRightIcon className="size-4" />
-            </Link>
+            <Button asChild size="pill" className="mt-6">
+              <Link href="#sayur">
+                Belanja sekarang
+                <ArrowRightIcon className="size-4" />
+              </Link>
+            </Button>
           </div>
 
           <div className="relative lg:col-span-6">
@@ -117,18 +128,19 @@ export function MarketplaceHome() {
             >
               <div className="flex items-center justify-between gap-3">
                 <p className="font-semibold">Harga pagi ini</p>
-                <span className="rounded-full bg-canvas/10 px-2 py-1 text-[10px] text-canvas/80">
+                <Badge className="border-0 bg-white/20 px-2 text-[10px] text-primary-foreground">
                   3 pilihan
-                </span>
+                </Badge>
               </div>
               <ul className="mt-2 divide-y divide-canvas/15">
                 {board.slice(0, 3).map((product) => (
                   <li key={product.id}>
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
                       onClick={() => setSelected(product)}
                       aria-label={`Lihat ${product.name}`}
-                      className="flex w-full items-center gap-2 py-2 text-left transition-colors hover:bg-canvas/5"
+                      className="h-auto w-full justify-start gap-2 py-2 text-left text-primary-foreground hover:bg-white/10 hover:text-primary-foreground"
                     >
                       <span className="size-8 shrink-0 overflow-hidden rounded-lg bg-paper">
                         <Image
@@ -146,7 +158,7 @@ export function MarketplaceHome() {
                       <span className="shrink-0 text-sm font-bold tabular-nums">
                         {formatPrice(productPrice(product))}
                       </span>
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>
@@ -185,13 +197,14 @@ export function MarketplaceHome() {
               .map((item, index) => {
                 const count = localProducts.filter((product) => product.category === item.id).length;
                 return (
-                  <button
+                  <Button
                     key={item.id}
                     type="button"
+                    variant="ghost"
                     onClick={() => pickCategory(item.id as CategoryId)}
-                    className={`group block scroll-mt-24 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary ${
-                      index % 2 === 0 ? "bg-surface" : "bg-surface-warm"
-                    } rounded-2xl p-3 transition-colors hover:bg-mint`}
+                    className={`group h-auto scroll-mt-24 justify-start rounded-2xl p-3 text-left ${
+                      index % 2 === 0 ? "bg-muted" : "bg-secondary"
+                    } hover:bg-secondary`}
                   >
                     <span className="block overflow-hidden rounded-xl bg-paper">
                       <Image
@@ -208,9 +221,9 @@ export function MarketplaceHome() {
                         <span className="block text-lg font-semibold">{item.label}</span>
                         <span className="mt-0.5 block text-sm text-mute">{count} produk</span>
                       </span>
-                      <ArrowRightIcon className="mt-1 size-5 shrink-0 text-mute transition-transform group-hover:translate-x-0.5" />
+                      <ArrowRightIcon className="mt-1 size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                     </span>
-                  </button>
+                  </Button>
                 );
               })}
           </div>
@@ -230,8 +243,10 @@ export function MarketplaceHome() {
               </p>
             </div>
             <div className="flex items-center gap-4">
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="icon-touch"
                 onClick={() => {
                   railRef.current?.scrollBy({
                     left: 260,
@@ -243,16 +258,12 @@ export function MarketplaceHome() {
                 aria-controls="musim-rail"
                 aria-label="Geser produk musim"
                 title="Geser produk"
-                className="grid size-11 place-items-center rounded-full border border-line-strong text-primary transition-colors hover:border-primary"
               >
                 <ArrowRightIcon className="size-4" />
-              </button>
-              <Link
-                href="#sayur"
-                className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline hover:underline-offset-4"
-              >
-                Semua produk
-              </Link>
+              </Button>
+              <Button asChild variant="link" className="min-h-11 px-0">
+                <Link href="#sayur">Semua produk</Link>
+              </Button>
             </div>
           </div>
 
@@ -266,10 +277,11 @@ export function MarketplaceHome() {
             >
             {seasonal.map((product) => (
               <li key={product.id} className="w-[220px] shrink-0 snap-start sm:w-[222px]">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
                   onClick={() => setSelected(product)}
-                  className="group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                  className="group h-auto w-full justify-start p-0 text-left hover:bg-transparent"
                 >
                   <span className="block overflow-hidden rounded-2xl bg-paper">
                     <Image
@@ -292,7 +304,7 @@ export function MarketplaceHome() {
                       {formatPrice(productPrice(product))}
                     </span>
                   </span>
-                </button>
+                </Button>
               </li>
             ))}
             </ul>
@@ -312,24 +324,27 @@ export function MarketplaceHome() {
                 santan sesuai selera.
               </p>
             </div>
-            <button
+            <Button
               type="button"
+              variant="link"
               onClick={() => pickCategory("paket")}
-              className="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm font-semibold text-primary hover:underline hover:underline-offset-4"
+              className="min-h-11 shrink-0 px-0"
             >
               Lihat semua paket
               <ArrowRightIcon className="size-4" />
-            </button>
+            </Button>
           </div>
 
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {packages.map((product) => (
               <li key={product.id} className="min-w-0">
-                <button
-                  type="button"
-                  onClick={() => setSelected(product)}
-                  className="group block h-full w-full rounded-2xl border border-line bg-paper p-3 text-left transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-                >
+                <Card className="h-full gap-0 border-border p-3 ring-0 transition-colors hover:border-primary">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => setSelected(product)}
+                    className="group h-auto w-full flex-col items-stretch justify-start gap-0 p-0 text-left hover:bg-transparent"
+                  >
                   <span className="relative block overflow-hidden rounded-xl bg-surface">
                     <Image
                       src={product.image}
@@ -354,7 +369,8 @@ export function MarketplaceHome() {
                       {product.bundle ? `${product.bundle.length} bahan` : "Paket"}
                     </span>
                   </span>
-                </button>
+                  </Button>
+                </Card>
               </li>
             ))}
           </ul>
@@ -374,14 +390,16 @@ export function MarketplaceHome() {
                 penjual; belum ada penagihan atau pengingat otomatis.
               </p>
             </div>
-            <button
+            <Button
               type="button"
+              variant="butter"
+              size="pill"
               onClick={() => setSubscriptionOpen(true)}
-              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-ink transition-transform active:scale-[0.97]"
+              className="shrink-0"
             >
               Atur langganan
               <ArrowRightIcon className="size-4" />
-            </button>
+            </Button>
           </div>
         </div>
       </section>
@@ -402,10 +420,12 @@ export function MarketplaceHome() {
           <ul className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {localSellers.map((seller) => (
               <li key={seller.id} className="flex min-w-0">
-                <Link
-                  href={`/toko/${seller.slug}`}
-                  className="group flex min-h-24 w-full scroll-mt-24 items-center gap-4 rounded-2xl border border-line bg-paper px-4 py-4 transition-all hover:border-line-strong hover:shadow-[0_12px_30px_-24px_rgba(36,59,47,0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                <Button
+                  asChild
+                  variant="outline"
+                  className="group flex min-h-24 w-full scroll-mt-24 items-center justify-start gap-4 rounded-2xl px-4 py-4 text-left"
                 >
+                  <Link href={`/toko/${seller.slug}`}>
                   <span className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-line bg-surface">
                     <Image
                       src={seller.image}
@@ -422,15 +442,18 @@ export function MarketplaceHome() {
                     </span>
                     <span className="mt-0.5 block text-sm text-mute">Jadwal: {seller.schedule}</span>
                   </span>
-                  <ArrowRightIcon className="size-5 shrink-0 text-mute transition-transform group-hover:translate-x-0.5" />
-                </Link>
+                  <ArrowRightIcon className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                </Button>
               </li>
             ))}
             <li className="flex min-w-0">
-              <Link
-                href="#jual"
-                className="group flex min-h-24 w-full items-center gap-4 rounded-2xl border border-accent bg-accent px-4 py-4 transition-transform hover:shadow-[0_12px_30px_-24px_rgba(36,59,47,0.45)] active:scale-[0.995] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              <Button
+                asChild
+                variant="butter"
+                className="group flex min-h-24 w-full items-center justify-start gap-4 rounded-2xl px-4 py-4 text-left"
               >
+                <Link href="#jual">
                 <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-paper/70 text-ink">
                   <PlusIcon className="size-5" />
                 </span>
@@ -438,8 +461,9 @@ export function MarketplaceHome() {
                   <span className="block font-medium">Punya lapak?</span>
                   <span className="mt-0.5 block text-sm text-ink/75">Buka lapak di Pasar Pagi</span>
                 </span>
-                <ArrowRightIcon className="size-5 shrink-0 text-ink transition-transform group-hover:translate-x-0.5" />
-              </Link>
+                <ArrowRightIcon className="size-5 shrink-0 text-accent-foreground transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              </Button>
             </li>
           </ul>
         </div>
@@ -457,26 +481,23 @@ export function MarketplaceHome() {
           </div>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div role="group" aria-label="Kategori produk" className="flex flex-nowrap gap-x-5 overflow-x-auto pb-1 [scrollbar-width:none]">
-              {categories.map((item) => {
-                const active = category === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setCategory(item.id)}
-                    className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                      active
-                        ? "bg-primary text-canvas"
-                        : "border border-line-strong text-mute hover:border-primary hover:text-primary"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
+            <ToggleGroup
+              type="single"
+              value={category}
+              onValueChange={(value) => value && setCategory(value as CategoryId)}
+              aria-label="Kategori produk"
+              className="w-full max-w-full flex-nowrap justify-start gap-2 overflow-x-auto pb-1 [scrollbar-width:none]"
+            >
+              {categories.map((item) => (
+                <ToggleGroupItem
+                  key={item.id}
+                  value={item.id}
+                  className="min-h-11 shrink-0 rounded-full border border-border bg-card px-4 text-sm font-semibold text-muted-foreground hover:bg-muted data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+                >
+                  {item.label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
 
 
           </div>
@@ -485,16 +506,17 @@ export function MarketplaceHome() {
             <div className="mt-8 border-y border-line py-12 text-center">
               <p className="font-medium">Tidak ada produk yang cocok.</p>
               <p className="mt-2 text-sm text-mute">Coba kata lain atau ganti kategori.</p>
-              <button
+              <Button
                 type="button"
+                variant="link"
                 onClick={() => {
                   setQuery("");
                   setCategory("semua");
                 }}
-                className="mt-5 inline-flex min-h-11 items-center border-b border-ink text-sm font-medium"
+                className="mt-5 min-h-11 px-0"
               >
                 Hapus filter
-              </button>
+              </Button>
             </div>
           ) : (
             <>
@@ -509,13 +531,14 @@ export function MarketplaceHome() {
                 ))}
               </ul>
               {visible.length > 16 ? (
-                <button
+                <Button
                   type="button"
+                  variant="link"
                   onClick={() => setShowAll((value) => !value)}
-                  className="mt-10 inline-flex min-h-11 items-center border-b border-ink text-sm font-medium"
+                  className="mt-10 min-h-11 px-0"
                 >
                   {showAll ? "Tampilkan lebih sedikit" : `Lihat ${visible.length - 16} produk lain`}
-                </button>
+                </Button>
               ) : null}
             </>
           )}
@@ -534,13 +557,12 @@ export function MarketplaceHome() {
                 Prototype ini belum membuka pendaftaran nyata.
               </p>
             </div>
-            <Link
-              href="/toko/kebun-pak-sutrisno"
-              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-ink transition-transform active:scale-[0.97]"
-            >
-              Lihat contoh lapak
-              <ArrowRightIcon className="size-4" />
-            </Link>
+            <Button asChild variant="butter" size="pill" className="shrink-0">
+              <Link href="/toko/kebun-pak-sutrisno">
+                Lihat contoh lapak
+                <ArrowRightIcon className="size-4" />
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

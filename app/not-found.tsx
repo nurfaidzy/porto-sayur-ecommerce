@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { WhatsAppIcon } from "@/components/icons";
-import { buttonClass } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { waLink } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -27,18 +27,19 @@ export default function NotFound() {
         </p>
 
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/" className={buttonClass({ size: "md" })}>
-            Kembali ke beranda
-          </Link>
-          <a
-            href={waLink("Halo Pasar Pagi, saya mau tanya stok hari ini.")}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonClass({ variant: "outline", size: "md" })}
-          >
-            <WhatsAppIcon className="size-4" />
-            Tanya via WhatsApp
-          </a>
+          <Button asChild size="pill">
+            <Link href="/">Kembali ke beranda</Link>
+          </Button>
+          <Button asChild variant="outline" size="pill">
+            <a
+              href={waLink("Halo Pasar Pagi, saya mau tanya stok hari ini.")}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <WhatsAppIcon className="size-4" />
+              Tanya via WhatsApp
+            </a>
+          </Button>
         </div>
       </div>
 

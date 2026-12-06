@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/site-header";
 import { StructuredData } from "@/components/structured-data";
 import { formatPrice, freeShippingMin, minOrder } from "@/lib/catalog";
 import { site } from "@/lib/site";
+import { Button } from "@/components/ui/button";
 
 const faq = [
   {
@@ -38,12 +39,9 @@ export default function Home() {
       <CartProvider>
         <SearchProvider>
         <div id="atas">
-          <a
-            href="#sayur"
-            className="fixed top-3 left-3 z-50 -translate-y-24 rounded-md bg-primary px-4 py-3 text-sm text-canvas transition-transform focus:translate-y-0 focus-visible:translate-y-0"
-          >
-            Langsung ke katalog
-          </a>
+          <Button asChild size="pill" className="fixed top-3 left-3 z-50 -translate-y-24 transition-transform focus:translate-y-0 focus-visible:translate-y-0">
+            <a href="#sayur">Langsung ke katalog</a>
+          </Button>
           <SiteHeader />
 
           <main>

@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { formatPrice } from "@/lib/catalog";
 import { useCart } from "@/components/cart";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 export function CartBar() {
   const cart = useCart();
@@ -30,7 +32,7 @@ export function CartBar() {
           transition={reduce ? { duration: 0 } : { type: "spring", bounce: 0, duration: 0.4 }}
           className="fixed inset-x-0 bottom-0 z-50 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8"
         >
-          <div className="mx-auto flex max-w-[1240px] items-center gap-3 rounded-3xl bg-primary p-3 text-canvas sm:gap-4 sm:p-4">
+          <Card className="mx-auto flex max-w-[1240px] flex-row items-center gap-3 rounded-3xl border-0 bg-primary p-3 py-3 text-primary-foreground ring-0 sm:gap-4 sm:p-4">
             <div className="min-w-0 flex-1">
               <p className="text-xs text-canvas/70">
                 {cart.count} item dari {cart.groups.length} penjual
@@ -40,14 +42,16 @@ export function CartBar() {
               </p>
               <p className="text-xs text-canvas/60">Subtotal sebelum ongkir</p>
             </div>
-            <button
+            <Button
               type="button"
+              variant="butter"
+              size="pill"
               onClick={cart.openCart}
-              className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-accent px-3 text-sm font-medium text-ink transition-transform active:scale-[0.97] sm:px-4"
+              className="shrink-0 sm:px-4"
             >
               Lihat keranjang
-            </button>
-          </div>
+            </Button>
+          </Card>
         </motion.div>
       ) : null}
     </AnimatePresence>

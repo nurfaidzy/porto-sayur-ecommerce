@@ -1,12 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { formatPrice, productPrice, products, sellerOf, type Product } from "@/lib/catalog";
 import { useCart } from "@/components/cart";
 import { CheckIcon, ChevronRightIcon, CloseIcon, MinusIcon, PlusIcon } from "@/components/icons";
-import { useFocusTrap } from "@/components/use-focus-trap";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
 
 export function ProductDialog({
   product,
@@ -15,47 +22,27 @@ export function ProductDialog({
   product: Product | null;
   onClose: () => void;
 }) {
-  const reduce = useReducedMotion();
-
   return (
-    <AnimatePresence>
-      {product ? (
-        <motion.div
-          className="fixed inset-0 z-[60] grid place-items-end sm:place-items-center"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: reduce ? 0 : 0.18 }}
-        >
-          <div
-            aria-hidden="true"
-            onClick={onClose}
-            className="absolute inset-0 cursor-default bg-ink/40"
-          />
-          <ProductDetail
-            key={product.id}
-            product={product}
-            onClose={onClose}
-            reduce={Boolean(reduce)}
-          />
-        </motion.div>
-      ) : null}
-    </AnimatePresence>
+    <Dialog open={Boolean(product)} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent
+        showCloseButton={false}
+        className="max-h-[calc(100dvh-1rem)] w-full max-w-lg gap-0 overflow-y-auto rounded-2xl border-border p-0 sm:max-h-[calc(100dvh-3rem)] sm:max-w-lg"
+      >
+        {product ? <ProductDetail key={product.id} product={product} onClose={onClose} /> : null}
+      </DialogContent>
+    </Dialog>
   );
 }
 
 function ProductDetail({
   product,
   onClose,
-  reduce,
 }: {
   product: Product;
   onClose: () => void;
-  reduce: boolean;
 }) {
   const cart = useCart();
   const seller = sellerOf(product);
-  const ref = useRef<HTMLDivElement>(null);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState<string[]>([]);
   const price = productPrice(product);
@@ -64,50 +51,34 @@ function ProductDetail({
     .map((id) => products.find((item) => item.id === id))
     .filter((item): item is Product => item !== undefined && item.id !== product.id);
 
-  useFocusTrap(ref, true, onClose);
-
-  useEffect(() => {
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, []);
-
   return (
-    <motion.div
-      ref={ref}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="product-title"
-      initial={{ y: reduce ? 0 : 24, scale: reduce ? 1 : 0.98, opacity: 0 }}
-      animate={{ y: 0, scale: 1, opacity: 1 }}
-      exit={{ y: reduce ? 0 : 24, scale: reduce ? 1 : 0.98, opacity: 0 }}
-      transition={reduce ? { duration: 0 } : { type: "spring", bounce: 0, duration: 0.32 }}
-      className="relative m-0 max-h-[calc(100dvh-1rem)] w-full max-w-lg overflow-y-auto rounded-t-xl border border-line bg-canvas sm:m-6 sm:max-h-[calc(100dvh-3rem)] sm:rounded-lg"
-    >
-      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-canvas px-5 py-3">
+    <>
+      <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border bg-background px-5 py-3">
         <div>
-          <h2 id="product-title" className="font-display text-2xl font-medium tracking-[-0.02em]">
+          <DialogTitle className="font-display text-2xl font-semibold tracking-[-0.02em]">
             {product.name}
-          </h2>
+          </DialogTitle>
+          <DialogDescription className="sr-only">{product.note}</DialogDescription>
           <a
             href={`/toko/${seller.slug}`}
-            className="mt-1 inline-flex items-center gap-1 text-sm text-mute hover:text-ink"
+            className="mt-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
           >
             {seller.name}
             <ChevronRightIcon className="size-4" />
           </a>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Tutup detail produk"
-          className="grid size-11 shrink-0 place-items-center rounded-full text-mute transition-colors hover:bg-surface hover:text-ink active:scale-[0.94]"
-        >
-          <CloseIcon className="size-5" />
-        </button>
-      </div>
+        <DialogClose asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-touch"
+            aria-label="Tutup detail produk"
+            onClick={onClose}
+          >
+            <CloseIcon className="size-5" />
+          </Button>
+        </DialogClose>
+      </header>
 
       <Image
         src={product.image}
@@ -120,80 +91,92 @@ function ProductDetail({
 
       <div className="px-5 pt-4 pb-5">
         <div className="flex items-baseline gap-2">
-          <p className="font-display text-2xl font-medium tabular-nums">{formatPrice(price)}</p>
-          <p className="text-sm text-mute">/{product.unit}</p>
+          <p className="font-display text-2xl font-semibold tabular-nums">{formatPrice(price)}</p>
+          <p className="text-sm text-muted-foreground">/{product.unit}</p>
         </div>
 
-        <p className="mt-2 text-sm leading-relaxed text-mute">{product.note}</p>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{product.note}</p>
         {product.bundle ? (
-          <p className="mt-1 text-sm text-mute">Isi: {product.bundle.join(", ")}.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Isi: {product.bundle.join(", ")}.</p>
         ) : null}
 
-        <dl className="mt-5 divide-y divide-line border-y border-line text-sm">
+        <dl className="mt-5 text-sm">
+          <Separator />
           <div className="flex gap-4 py-2.5">
-            <dt className="w-16 shrink-0 text-mute">Lokasi</dt>
+            <dt className="w-16 shrink-0 text-muted-foreground">Lokasi</dt>
             <dd>
               {seller.area}, {seller.city}
             </dd>
           </div>
+          <Separator />
           <div className="flex gap-4 py-2.5">
-            <dt className="w-16 shrink-0 text-mute">Panen</dt>
+            <dt className="w-16 shrink-0 text-muted-foreground">Panen</dt>
             <dd>{seller.schedule}</dd>
           </div>
+          <Separator />
           <div className="flex gap-4 py-2.5">
-            <dt className="w-16 shrink-0 text-mute">Kirim</dt>
+            <dt className="w-16 shrink-0 text-muted-foreground">Kirim</dt>
             <dd>Kurir instan atau antar {seller.type === "Toko dapur" ? "toko" : "petani"}.</dd>
           </div>
+          <Separator />
         </dl>
 
         <div className="mt-5 flex items-center justify-between gap-4">
-          <div className="inline-flex overflow-hidden rounded-xl border border-line-strong">
-            <button
+          <div className="inline-flex overflow-hidden rounded-xl border border-border">
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-touch"
               onClick={() => setQty((value) => Math.max(1, value - 1))}
               disabled={qty <= 1}
               aria-label={`Kurangi jumlah ${product.name}`}
-              className="grid size-11 place-items-center text-ink transition-colors hover:bg-surface active:scale-[0.94] disabled:text-mute/40"
+              className="rounded-none"
             >
               <MinusIcon className="size-4" />
-            </button>
-            <span className="flex h-11 min-w-16 items-center justify-center border-x border-line-strong px-3">
+            </Button>
+            <span className="flex h-11 min-w-16 items-center justify-center border-x border-border px-3">
               <span className="flex items-baseline gap-1 text-base leading-none font-medium tabular-nums">
                 {qty}
-                <span className="text-xs leading-none font-normal text-mute">{product.unit}</span>
+                <span className="text-xs leading-none font-normal text-muted-foreground">
+                  {product.unit}
+                </span>
               </span>
             </span>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-touch"
               onClick={() => setQty((value) => Math.min(maxQty, value + 1))}
               disabled={qty >= maxQty}
               aria-label={qty >= maxQty ? "Jumlah sudah maksimal" : `Tambah jumlah ${product.name}`}
-              className="grid size-11 place-items-center text-ink transition-colors hover:bg-surface active:scale-[0.94] disabled:text-mute/40"
+              className="rounded-none"
             >
               <PlusIcon className="size-4" />
-            </button>
+            </Button>
           </div>
-          <p className="text-sm tabular-nums text-mute">
-            Total <span className="font-medium text-ink">{formatPrice(price * qty)}</span>
+          <p className="text-sm tabular-nums text-muted-foreground">
+            Total <span className="font-medium text-foreground">{formatPrice(price * qty)}</span>
           </p>
         </div>
 
-        <button
+        <Button
           type="button"
+          size="pill"
           onClick={() => {
             cart.add(product.id, qty);
             onClose();
           }}
-          className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-primary px-4 text-sm font-medium text-canvas transition-transform active:scale-[0.99]"
+          className="mt-4 w-full"
         >
           Tambah ke keranjang · {formatPrice(price * qty)}
-        </button>
+        </Button>
 
         {pairProducts.length ? (
-          <div className="mt-6 border-t border-line pt-5">
-            <div className="flex items-baseline justify-between gap-3">
+          <div className="mt-6">
+            <Separator />
+            <div className="mt-5 flex items-baseline justify-between gap-3">
               <p className="text-sm font-semibold">Lengkapi pesanan</p>
-              <p className="text-xs text-mute">Bahan pendamping</p>
+              <p className="text-xs text-muted-foreground">Bahan pendamping</p>
             </div>
             <ul className="mt-3 grid gap-2">
               {pairProducts.map((pair) => {
@@ -201,9 +184,9 @@ function ProductDetail({
                 return (
                   <li
                     key={pair.id}
-                    className="flex items-center gap-3 rounded-xl border border-line bg-paper p-2"
+                    className="flex items-center gap-3 rounded-xl border border-border bg-card p-2"
                   >
-                    <span className="size-12 shrink-0 overflow-hidden rounded-lg bg-surface">
+                    <span className="size-12 shrink-0 overflow-hidden rounded-lg bg-muted">
                       <Image
                         src={pair.thumb}
                         alt=""
@@ -214,26 +197,23 @@ function ProductDetail({
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold">{pair.name}</span>
-                      <span className="mt-0.5 block text-xs text-mute">
+                      <span className="mt-0.5 block text-xs text-muted-foreground">
                         {formatPrice(productPrice(pair))} / {pair.unit}
                       </span>
                     </span>
-                    <button
+                    <Button
                       type="button"
+                      variant={isAdded ? "secondary" : "butter"}
+                      size="icon-touch"
                       onClick={() => {
                         cart.add(pair.id, 1);
                         setAdded((prev) => (prev.includes(pair.id) ? prev : [...prev, pair.id]));
                       }}
                       disabled={isAdded}
                       aria-label={isAdded ? `${pair.name} sudah ditambahkan` : `Tambah ${pair.name}`}
-                      className={`grid size-11 shrink-0 place-items-center rounded-full transition-colors ${
-                        isAdded
-                          ? "bg-mint text-primary"
-                          : "bg-accent text-ink hover:bg-primary hover:text-canvas active:scale-[0.94]"
-                      }`}
                     >
                       {isAdded ? <CheckIcon className="size-4" /> : <PlusIcon className="size-4" />}
-                    </button>
+                    </Button>
                   </li>
                 );
               })}
@@ -241,6 +221,6 @@ function ProductDetail({
           </div>
         ) : null}
       </div>
-    </motion.div>
+    </>
   );
 }
