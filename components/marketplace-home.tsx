@@ -16,7 +16,7 @@ import {
 import { useLocation } from "@/components/location";
 import { useCart } from "@/components/cart";
 import { useSearch } from "@/components/search";
-import { ArrowRightIcon, PlusIcon } from "@/components/icons";
+import { ArrowRightIcon, CheckIcon, PlusIcon } from "@/components/icons";
 import { CartBar } from "@/components/cart-bar";
 import { ProductCard } from "@/components/product-card";
 import { ProductDialog } from "@/components/product-dialog";
@@ -70,72 +70,95 @@ export function MarketplaceHome() {
 
   return (
     <>
-      <section className="border-b border-line bg-mint">
-        <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-10 sm:px-8 lg:min-h-[calc(100svh-8.75rem)] lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-14">
-          <div className="lg:col-span-6">
-            <p className="inline-flex rounded-full bg-paper px-3.5 py-1.5 text-xs font-semibold text-primary">
-              Selamat pagi, warga Jogja
-            </p>
-            <h1 className="mt-4 max-w-xl font-display text-[clamp(2.6rem,5.2vw,4.8rem)] leading-[1.02] font-bold tracking-[-0.055em]">
+      <section className="border-b border-border bg-background">
+        <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-10 sm:px-8 lg:min-h-[calc(100svh-8.75rem)] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-stretch lg:gap-14 lg:py-14">
+          <div className="flex flex-col justify-center">
+            <div className="flex flex-wrap items-center gap-3">
+              <Badge variant="secondary" className="h-8 px-3">
+                Pasar pagi · Sleman
+              </Badge>
+              <span className="text-xs text-muted-foreground">Buka 05.00–15.00 WIB</span>
+            </div>
+            <h1 className="mt-5 max-w-xl font-display text-[clamp(2.6rem,5.2vw,4.8rem)] leading-[1.02] font-bold tracking-[-0.055em]">
               Mau masak apa <span className="text-primary">hari ini?</span>
             </h1>
-            <p className="mt-4 max-w-lg text-base leading-relaxed text-mute">
-              Sayur segar, bumbu, dan alat dapur dari petani Sleman–Jogja. Antar 1–2 jam atau ambil
-              sendiri.
+            <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">
+              Sayur segar, bumbu, dan paket masak dari petani Sleman–Jogja. Pesan pagi, antar
+              1–2 jam. <span className="font-semibold text-foreground">Mulai {formatPrice(5000)}.</span>
             </p>
-            <ul className="mt-6 flex flex-wrap gap-2">
-              <li>
-                <Badge variant="secondary" className="h-8 bg-card px-3 text-xs">
-                  <span className="tabular-nums">{localProducts.length}</span> produk lokal
-                </Badge>
+
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Button asChild size="pill">
+                <Link href="#sayur">
+                  Belanja sekarang
+                  <ArrowRightIcon className="size-4" />
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="pill">
+                <Link href="#paket">Lihat paket masak</Link>
+              </Button>
+            </div>
+
+            <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
+              <li className="flex items-center gap-1.5">
+                <CheckIcon className="size-4 text-primary" />
+                Gratis ongkir di atas Rp100.000
               </li>
-              <li>
-                <Badge variant="secondary" className="h-8 bg-card px-3 text-xs">
-                  <span className="tabular-nums">{localSellers.length}</span> lapak
-                </Badge>
-              </li>
-              <li>
-                <Badge variant="secondary" className="h-8 bg-card px-3 text-xs">
-                  Antar 1–2 jam
-                </Badge>
+              <li className="flex items-center gap-1.5">
+                <CheckIcon className="size-4 text-primary" />
+                Kode PAGI10 potong 10%
               </li>
             </ul>
-            <Button asChild size="pill" className="mt-6">
-              <Link href="#sayur">
-                Belanja sekarang
-                <ArrowRightIcon className="size-4" />
-              </Link>
-            </Button>
+
+            <dl className="mt-auto grid grid-cols-3 gap-4 border-t border-border pt-5 lg:mt-10">
+              <div>
+                <dt className="text-xs text-muted-foreground">Produk lokal</dt>
+                <dd className="mt-1 font-display text-2xl font-bold tabular-nums">
+                  {localProducts.length}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Lapak sekitar</dt>
+                <dd className="mt-1 font-display text-2xl font-bold tabular-nums">
+                  {localSellers.length}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Waktu antar</dt>
+                <dd className="mt-1 font-display text-2xl font-bold">1–2 jam</dd>
+              </div>
+            </dl>
           </div>
 
-          <div className="relative lg:col-span-6">
-            <div className="group relative overflow-hidden rounded-[32px] bg-paper">
+          <div className="relative min-h-[440px] lg:min-h-0">
+            <div className="absolute inset-0 overflow-hidden rounded-[32px] bg-muted">
               <Image
                 src="/images/kangkung-1600.webp"
                 width={1200}
-                height={659}
+                height={900}
                 alt="Sayur segar di pasar pagi"
                 priority
-                className="zoom aspect-[16/11] w-full object-cover lg:aspect-[4/3]"
+                className="zoom h-full w-full object-cover"
               />
-              <span className="absolute left-4 top-4 rounded-full bg-paper/95 px-3 py-2 text-xs font-semibold text-primary backdrop-blur">
-                Pagi ini di pasar
-              </span>
-              <span className="absolute right-4 top-4 rounded-full bg-paper/95 px-3 py-2 text-xs font-semibold text-primary backdrop-blur">
-                Panen 04.30
-              </span>
+              <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-4">
+                <Badge variant="secondary" className="bg-background/95">
+                  Pagi ini di pasar
+                </Badge>
+                <Badge variant="secondary" className="bg-background/95">
+                  Panen 04.30
+                </Badge>
+              </div>
             </div>
-            <div
+
+            <Card
               id="promo"
-              className="relative z-10 mx-4 -mt-8 rounded-3xl bg-primary px-4 py-4 text-canvas shadow-[0_24px_50px_-25px_rgba(11,107,79,0.5)] lg:absolute lg:bottom-5 lg:right-5 lg:mx-0 lg:w-[78%]"
+              className="absolute inset-x-4 bottom-4 z-10 gap-1 rounded-2xl border-border bg-background/95 p-4 shadow-[0_24px_50px_-25px_rgba(16,36,28,0.45)] ring-0 backdrop-blur lg:inset-x-6 lg:bottom-6"
             >
               <div className="flex items-center justify-between gap-3">
                 <p className="font-semibold">Harga pagi ini</p>
-                <Badge className="border-0 bg-white/20 px-2 text-[10px] text-primary-foreground">
-                  3 pilihan
-                </Badge>
+                <Badge variant="secondary">3 pilihan</Badge>
               </div>
-              <ul className="mt-2 divide-y divide-canvas/15">
+              <ul className="mt-1 divide-y divide-border">
                 {board.slice(0, 3).map((product) => (
                   <li key={product.id}>
                     <Button
@@ -143,9 +166,9 @@ export function MarketplaceHome() {
                       variant="ghost"
                       onClick={() => setSelected(product)}
                       aria-label={`Lihat ${product.name}`}
-                      className="h-auto w-full justify-start gap-2 py-2 text-left text-primary-foreground hover:bg-white/10 hover:text-primary-foreground"
+                      className="h-auto w-full justify-start gap-2 px-0 py-2 text-left hover:bg-muted"
                     >
-                      <span className="size-8 shrink-0 overflow-hidden rounded-lg bg-paper">
+                      <span className="size-8 shrink-0 overflow-hidden rounded-lg bg-muted">
                         <Image
                           src={product.thumb}
                           alt=""
@@ -156,7 +179,9 @@ export function MarketplaceHome() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-xs font-semibold">{product.name}</span>
-                        <span className="block text-[10px] text-canvas/80">per {product.unit}</span>
+                        <span className="block text-[10px] text-muted-foreground">
+                          per {product.unit}
+                        </span>
                       </span>
                       <span className="shrink-0 text-sm font-bold tabular-nums">
                         {formatPrice(productPrice(product))}
@@ -165,7 +190,7 @@ export function MarketplaceHome() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </Card>
           </div>
         </div>
       </section>
