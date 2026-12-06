@@ -40,6 +40,7 @@ export type Product = {
   price: number;
   compareAt?: number;
   unit: string;
+  servings?: string;
   image: string;
   thumb: string;
   note: string;
@@ -328,10 +329,11 @@ export const products: Product[] = [
     price: 25000,
     compareAt: 30000,
     unit: "paket",
-    image: "/images/wortel-900.webp",
-    thumb: "/images/wortel-200.webp",
-    note: "Wortel, kentang, buncis, seledri. Untuk 4 porsi.",
-    bundle: ["wortel", "kentang", "buncis", "seledri"],
+    servings: "4 porsi",
+    image: "/images/paket-sop-900.webp",
+    thumb: "/images/paket-sop-200.webp",
+    note: "Wortel, kentang, buncis, daun bawang.",
+    bundle: ["wortel", "kentang", "buncis", "daun-bawang"],
     badge: "Hemat 5.000",
   },
   {
@@ -342,10 +344,39 @@ export const products: Product[] = [
     sellerId: "sumber-rejeki",
     price: 18000,
     unit: "paket",
-    image: "/images/kangkung-900.webp",
-    thumb: "/images/kangkung-200.webp",
-    note: "Kangkung, bawang putih, cabai, kecap. Untuk 3 porsi.",
-    bundle: ["kangkung", "bawang putih", "cabai", "kecap"],
+    servings: "3 porsi",
+    image: "/images/paket-tumis-900.webp",
+    thumb: "/images/paket-tumis-200.webp",
+    note: "Kangkung, bawang putih, cabai, bawang merah.",
+    bundle: ["kangkung", "bawang-putih", "cabai", "bawang-merah"],
+  },
+  {
+    id: "paket-capcay",
+    slug: "paket-capcay",
+    name: "Paket capcay",
+    category: "paket",
+    sellerId: "sumber-rejeki",
+    price: 22000,
+    unit: "paket",
+    servings: "3 porsi",
+    image: "/images/paket-capcay-900.webp",
+    thumb: "/images/paket-capcay-200.webp",
+    note: "Wortel, buncis, sawi, bawang putih.",
+    bundle: ["wortel", "buncis", "sawi", "bawang-putih"],
+  },
+  {
+    id: "paket-lodeh",
+    slug: "paket-lodeh",
+    name: "Paket lodeh",
+    category: "paket",
+    sellerId: "sumber-rejeki",
+    price: 20000,
+    unit: "paket",
+    servings: "4 porsi",
+    image: "/images/paket-lodeh-900.webp",
+    thumb: "/images/paket-lodeh-200.webp",
+    note: "Terong, kacang panjang, cabai, bawang merah.",
+    bundle: ["terong", "kacang-panjang", "cabai", "bawang"],
   },
   {
     id: "pisau",

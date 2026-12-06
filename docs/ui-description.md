@@ -88,7 +88,7 @@ Asymmetric editorial range:
 
 ### 3.5 Katalog
 
-- Head row: “Katalog” and “26 produk · antar 1–2 jam”.
+- Head row: “Katalog” and “28 produk · antar 1–2 jam”.
 - Horizontal category tabs: Semua, Sayur & buah, Bumbu dapur, Alat dapur, Paket masak. Active tab is ink with a 2px underline. Tabs scroll horizontally on phones.
 - Initial grid: 8 products, 4 columns desktop, 3 on tablet, 2 on phone.
 - Product card:

@@ -11,8 +11,9 @@ import { ChevronDownIcon, CloseIcon, MenuIcon } from "@/components/icons";
 
 const nav = [
   { href: "/#kategori", label: "Kategori" },
+  { href: "/#musim", label: "Lagi musim" },
+  { href: "/#paket", label: "Paket" },
   { href: "/#penjual", label: "Lapak" },
-  { href: "/#promo", label: "Harga pagi" },
   { href: "/#sayur", label: "Produk" },
 ];
 

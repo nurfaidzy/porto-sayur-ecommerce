@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -8,6 +8,7 @@ import {
   formatPrice,
   productPrice,
   productsInLocation,
+  sellerOf,
   sellersInLocation,
   type CategoryId,
   type Product,
@@ -25,11 +26,16 @@ export function MarketplaceHome() {
   const [category, setCategory] = useState<CategoryId | "semua">("semua");
   const [selected, setSelected] = useState<Product | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const railRef = useRef<HTMLUListElement>(null);
 
   const localProducts = useMemo(() => productsInLocation(location.id), [location.id]);
   const localSellers = useMemo(() => sellersInLocation(location.id), [location.id]);
   const flash = localProducts.filter((product) => product.flash);
   const board = [...flash, ...localProducts.filter((product) => !product.flash)].slice(0, 4);
+  const seasonal = ["kentang", "buncis", "sawi", "terong", "jagung", "labu-siam"]
+    .map((id) => localProducts.find((product) => product.id === id))
+    .filter((product): product is Product => Boolean(product));
+  const packages = localProducts.filter((product) => product.category === "paket");
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -203,6 +209,150 @@ export function MarketplaceHome() {
                 );
               })}
           </div>
+        </div>
+      </section>
+
+      <section id="musim" className="scroll-mt-[4.5rem] border-b border-line bg-surface">
+        <div className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8 sm:py-20">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="font-display text-3xl font-bold tracking-[-0.04em] sm:text-4xl">
+                Lagi musim di pasar pagi
+              </h2>
+              <p className="mt-3 max-w-xl leading-relaxed text-mute">
+                Kentang, buncis, dan sayur daun dari lapak sekitar. Stok mengikuti panen pagi,
+                jadi pilih yang tersedia hari ini.
+              </p>
+            </div>
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={() => {
+                  railRef.current?.scrollBy({
+                    left: 260,
+                    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                      ? "auto"
+                      : "smooth",
+                  });
+                }}
+                aria-controls="musim-rail"
+                aria-label="Geser produk musim"
+                title="Geser produk"
+                className="grid size-11 place-items-center rounded-full border border-line-strong text-primary transition-colors hover:border-primary"
+              >
+                <ArrowRightIcon className="size-4" />
+              </button>
+              <Link
+                href="#sayur"
+                className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline hover:underline-offset-4"
+              >
+                Semua produk
+              </Link>
+            </div>
+          </div>
+
+          <div className="relative mt-8">
+            <ul
+              ref={railRef}
+              id="musim-rail"
+              tabIndex={0}
+              aria-label="Produk lagi musim"
+              className="-mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+            >
+            {seasonal.map((product) => (
+              <li key={product.id} className="w-[220px] shrink-0 snap-start sm:w-[222px]">
+                <button
+                  type="button"
+                  onClick={() => setSelected(product)}
+                  className="group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                >
+                  <span className="block overflow-hidden rounded-2xl bg-paper">
+                    <Image
+                      src={product.image}
+                      alt={product.name}
+                      width={900}
+                      height={900}
+                      sizes="240px"
+                      className="zoom aspect-[4/3] w-full object-cover mix-blend-multiply"
+                    />
+                  </span>
+                  <span className="mt-3 flex items-start justify-between gap-3">
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold">{product.name}</span>
+                      <span className="mt-0.5 block text-xs text-mute">
+                        {sellerOf(product).area} · per {product.unit}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-sm font-bold tabular-nums">
+                      {formatPrice(productPrice(product))}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="paket" className="scroll-mt-[4.5rem] border-b border-line">
+        <div className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8 sm:py-20">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="font-display text-3xl font-bold tracking-[-0.04em] sm:text-4xl">
+                Paket masak
+              </h2>
+              <p className="mt-3 max-w-xl leading-relaxed text-mute">
+                Bahan sudah ditimbang dan dikelompokkan per menu. Tinggal tambah protein atau
+                santan sesuai selera.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => pickCategory("paket")}
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm font-semibold text-primary hover:underline hover:underline-offset-4"
+            >
+              Lihat semua paket
+              <ArrowRightIcon className="size-4" />
+            </button>
+          </div>
+
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {packages.map((product) => (
+              <li key={product.id} className="min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setSelected(product)}
+                  className="group block h-full w-full rounded-2xl border border-line bg-paper p-3 text-left transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                >
+                  <span className="relative block overflow-hidden rounded-xl bg-surface">
+                    <Image
+                      src={product.image}
+                      alt={product.name}
+                      width={900}
+                      height={900}
+                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                      className="zoom aspect-[4/3] w-full object-cover mix-blend-multiply"
+                    />
+                    <span className="absolute left-3 top-3 rounded-full bg-paper/95 px-3 py-1 text-xs font-semibold text-primary backdrop-blur">
+                      {product.servings ?? "Paket"}
+                    </span>
+                  </span>
+                  <span className="mt-3 block font-semibold">{product.name}</span>
+                  <span className="mt-1 line-clamp-2 text-xs leading-relaxed text-mute">{product.note}</span>
+                  <span className="mt-3 flex items-baseline justify-between gap-2">
+                    <span className="text-base font-bold tabular-nums">
+                      {formatPrice(productPrice(product))}
+                      <span className="ml-1 text-xs font-normal text-mute">/{product.unit}</span>
+                    </span>
+                    <span className="text-xs text-mute">
+                      {product.bundle ? `${product.bundle.length} bahan` : "Paket"}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

@@ -29,3 +29,5 @@ Produk baru Batch 1 (foto real; Pexels/Openverse/Wikimedia):
 - `jahe.jpg` — HaJunkiyada, CC BY-SA — [Fresh Ginger Root](https://commons.wikimedia.org/w/index.php?curid=181093085)
 - `kunyit.jpg` — MattPicks, CC BY-SA 4.0 — [Organic Turmeric Rhizome (Root).jpg](https://commons.wikimedia.org/wiki/File:Organic_Turmeric_Rhizome_(Root).jpg)
 - `cabai-hijau.jpg` — Pexels photo 38601803 — [Fresh Green Chili Peppers on Minimalist White Background](https://www.pexels.com/photo/fresh-green-chili-peppers-on-minimalist-white-background-38601803) (Pexels license)
+
+Komposit paket: `paket-sop`, `paket-tumis`, `paket-capcay`, `paket-lodeh` dibuat dari foto produk di folder ini; bukan foto paket terpisah.
