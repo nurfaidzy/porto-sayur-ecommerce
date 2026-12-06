@@ -6,6 +6,7 @@ import { formatPrice, productPrice, sellerOf, type Product } from "@/lib/catalog
 import { useCart } from "@/components/cart";
 import { MinusIcon, PlusIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
 export function ProductCard({
@@ -46,6 +47,20 @@ export function ProductCard({
             className="zoom aspect-square w-full rounded-xl object-cover mix-blend-multiply"
           />
         </Button>
+
+        <div className="absolute left-2 top-2 flex flex-col items-start gap-1">
+          {product.flash ? (
+            <div className="flex flex-col items-start gap-1">
+              <Badge variant="butter">Harga pagi</Badge>
+              <Badge variant="outline" className="bg-card/90">
+                Sisa {product.flash.stockLeft}
+              </Badge>
+            </div>
+          ) : null}
+          {product.sponsored ? (
+            <Badge variant="secondary">Disponsori</Badge>
+          ) : null}
+        </div>
 
         <div className="absolute right-2 bottom-2">
           <AnimatePresence initial={false} mode="popLayout">
@@ -140,9 +155,14 @@ export function ProductCard({
             </span>
           </a>
         ) : null}
-        <p className="mt-auto pt-2 text-base font-bold tabular-nums">
+        <p className="mt-auto flex items-baseline gap-2 pt-2 text-base font-bold tabular-nums">
           {formatPrice(price)}
-          <span className="ml-1 text-xs font-normal text-mute">/{product.unit}</span>
+          <span className="text-xs font-normal text-mute">/{product.unit}</span>
+          {product.flash && product.compareAt ? (
+            <span className="text-xs font-normal text-mute line-through">
+              {formatPrice(product.compareAt)}
+            </span>
+          ) : null}
         </p>
       </div>
     </li>

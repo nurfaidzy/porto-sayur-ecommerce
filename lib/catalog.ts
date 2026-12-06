@@ -227,11 +227,13 @@ export const products: Product[] = [
     category: "sayur",
     sellerId: "sutrisno",
     price: 5000,
+    compareAt: 6500,
     unit: "ikat",
     image: "/images/bayam-900.webp",
     thumb: "/images/bayam-200.webp",
     note: "Daun tebal, batang muda. Cukup untuk 2–3 porsi.",
     pairsWith: ["bawang-putih", "cabai"],
+    flash: { price: 4200, stockLeft: 12, stockTotal: 30 },
     badge: "Paling dicari",
   },
   {
@@ -345,6 +347,7 @@ export const products: Product[] = [
     pairsWith: ["bawang-putih", "daun-bawang"],
     bundle: ["wortel", "kentang", "buncis", "daun-bawang"],
     badge: "Hemat 5.000",
+    flash: { price: 22000, stockLeft: 5, stockTotal: 15 },
   },
   {
     id: "paket-tumis",

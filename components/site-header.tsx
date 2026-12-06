@@ -31,6 +31,7 @@ import {
 const nav = [
   { href: "/#kategori", label: "Kategori" },
   { href: "/#musim", label: "Lagi musim" },
+  { href: "/#flash", label: "Harga pagi" },
   { href: "/#paket", label: "Paket" },
   { href: "/#penjual", label: "Lapak" },
   { href: "/#sayur", label: "Produk" },

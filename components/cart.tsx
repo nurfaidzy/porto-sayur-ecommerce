@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useSyncExternalStore,
   useState,
   type ReactNode,
 } from "react";
@@ -19,8 +20,97 @@ import {
 } from "@/lib/catalog";
 
 type Items = Record<string, number>;
+type Methods = Record<string, string>;
+
+type PersistedCart = {
+  items: Items;
+  voucher: string | null;
+  methods: Methods;
+};
 
 const MAX_QTY = 99;
+const STORAGE_KEY = "pasar-pagi-cart-v1";
+const EMPTY: PersistedCart = { items: {}, voucher: null, methods: {} };
+
+let cache: PersistedCart | null = null;
+const listeners = new Set<() => void>();
+
+function sanitize(value: unknown): PersistedCart {
+  if (!value || typeof value !== "object") return { ...EMPTY };
+  const raw = value as Partial<PersistedCart>;
+  const items: Items = {};
+
+  if (raw.items && typeof raw.items === "object") {
+    for (const [id, qty] of Object.entries(raw.items)) {
+      if (!products.some((product) => product.id === id)) continue;
+      if (typeof qty !== "number" || !Number.isFinite(qty)) continue;
+      const safe = Math.min(MAX_QTY, Math.max(0, Math.floor(qty)));
+      if (safe > 0) items[id] = safe;
+    }
+  }
+
+  const methods =
+    raw.methods && typeof raw.methods === "object"
+      ? Object.fromEntries(
+          Object.entries(raw.methods).filter(
+            (entry): entry is [string, string] => typeof entry[1] === "string",
+          ),
+        )
+      : {};
+
+  return {
+    items,
+    voucher: typeof raw.voucher === "string" ? raw.voucher : null,
+    methods,
+  };
+}
+
+function read(): PersistedCart {
+  if (typeof window === "undefined") return EMPTY;
+  if (cache) return cache;
+
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    cache = raw ? sanitize(JSON.parse(raw)) : { ...EMPTY };
+  } catch {
+    cache = { ...EMPTY };
+  }
+  return cache;
+}
+
+function getSnapshot() {
+  return read();
+}
+
+function getServerSnapshot() {
+  return EMPTY;
+}
+
+function subscribe(onStoreChange: () => void) {
+  listeners.add(onStoreChange);
+
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== STORAGE_KEY) return;
+    cache = null;
+    onStoreChange();
+  };
+
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(onStoreChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function write(next: PersistedCart) {
+  cache = next;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Storage can be unavailable (private mode); the cart still works in memory.
+  }
+  for (const listener of listeners) listener();
+}
 
 export type CartLine = { product: Product; seller: Seller; qty: number };
 export type CartGroup = {
@@ -44,7 +134,7 @@ type CartValue = {
   voucher: string | null;
   applyVoucher: (code: string) => boolean;
   clearVoucher: () => void;
-  methods: Record<string, string>;
+  methods: Methods;
   setMethod: (sellerId: string, methodId: string) => void;
   isOpen: boolean;
   openCart: () => void;
@@ -54,41 +144,57 @@ type CartValue = {
 const CartContext = createContext<CartValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<Items>({});
+  const persisted = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const { items, voucher, methods } = persisted;
   const [isOpen, setIsOpen] = useState(false);
-  const [voucher, setVoucher] = useState<string | null>(null);
-  const [methods, setMethods] = useState<Record<string, string>>({});
 
-  const add = useCallback((productId: string, qty = 1) => {
-    setItems((prev) => ({
-      ...prev,
-      [productId]: Math.min(MAX_QTY, (prev[productId] ?? 0) + qty),
-    }));
+  const update = useCallback((updater: (prev: PersistedCart) => PersistedCart) => {
+    write(updater(read()));
   }, []);
+
+  const add = useCallback(
+    (productId: string, qty = 1) => {
+      update((prev) => ({
+        ...prev,
+        items: {
+          ...prev.items,
+          [productId]: Math.min(MAX_QTY, (prev.items[productId] ?? 0) + qty),
+        },
+      }));
+    },
+    [update],
+  );
 
   const inc = useCallback((productId: string) => add(productId, 1), [add]);
 
-  const dec = useCallback((productId: string) => {
-    setItems((prev) => {
-      const next = { ...prev, [productId]: Math.max(0, (prev[productId] ?? 0) - 1) };
-      if (next[productId] === 0) delete next[productId];
-      return next;
-    });
-  }, []);
+  const dec = useCallback(
+    (productId: string) => {
+      update((prev) => {
+        const next = {
+          ...prev,
+          items: { ...prev.items, [productId]: Math.max(0, (prev.items[productId] ?? 0) - 1) },
+        };
+        if (next.items[productId] === 0) delete next.items[productId];
+        return next;
+      });
+    },
+    [update],
+  );
 
-  const remove = useCallback((productId: string) => {
-    setItems((prev) => {
-      const next = { ...prev };
-      delete next[productId];
-      return next;
-    });
-  }, []);
+  const remove = useCallback(
+    (productId: string) => {
+      update((prev) => {
+        const nextItems = { ...prev.items };
+        delete nextItems[productId];
+        return { ...prev, items: nextItems };
+      });
+    },
+    [update],
+  );
 
   const clear = useCallback(() => {
-    setItems({});
-    setVoucher(null);
-    setMethods({});
-  }, []);
+    update(() => ({ ...EMPTY, items: {}, methods: {} }));
+  }, [update]);
 
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
@@ -136,18 +242,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
       applyVoucher: (code: string) => {
         const normalized = code.trim().toUpperCase();
         const valid = normalized === "PAGI10";
-        if (valid) setVoucher(normalized);
+        if (valid) update((prev) => ({ ...prev, voucher: normalized }));
         return valid;
       },
-      clearVoucher: () => setVoucher(null),
+      clearVoucher: () => update((prev) => ({ ...prev, voucher: null })),
       methods,
       setMethod: (sellerId: string, methodId: string) =>
-        setMethods((prev) => ({ ...prev, [sellerId]: methodId })),
+        update((prev) => ({
+          ...prev,
+          methods: { ...prev.methods, [sellerId]: methodId },
+        })),
       isOpen,
       openCart,
       closeCart,
     };
-  }, [items, lines, groups, add, inc, dec, remove, clear, voucher, methods, isOpen, openCart, closeCart]);
+  }, [items, lines, groups, add, inc, dec, remove, clear, voucher, methods, update, isOpen, openCart, closeCart]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

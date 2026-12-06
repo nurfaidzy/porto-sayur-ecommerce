@@ -26,7 +26,7 @@ export function ProductDialog({
     <Dialog open={Boolean(product)} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         showCloseButton={false}
-        className="max-h-[calc(100dvh-1rem)] w-full max-w-lg gap-0 overflow-y-auto rounded-2xl border-border p-0 sm:max-h-[calc(100dvh-3rem)] sm:max-w-lg"
+        className="max-h-[calc(100dvh-1rem)] w-full max-w-lg gap-0 overflow-y-auto rounded-2xl border-border p-0 sm:max-h-[calc(100dvh-3rem)] sm:max-w-4xl sm:overflow-hidden"
       >
         {product ? <ProductDetail key={product.id} product={product} onClose={onClose} /> : null}
       </DialogContent>
@@ -52,8 +52,8 @@ function ProductDetail({
     .filter((item): item is Product => item !== undefined && item.id !== product.id);
 
   return (
-    <>
-      <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border bg-background px-5 py-3">
+    <div className="flex min-h-0 flex-col sm:grid sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border bg-background px-5 py-3 sm:static sm:col-span-2">
         <div>
           <DialogTitle className="font-display text-2xl font-semibold tracking-[-0.02em]">
             {product.name}
@@ -80,16 +80,18 @@ function ProductDetail({
         </DialogClose>
       </header>
 
-      <Image
-        src={product.image}
-        alt={product.name}
-        width={900}
-        height={900}
-        className="aspect-[4/3] w-full object-cover"
-        sizes="(min-width: 640px) 512px, 100vw"
-      />
+      <div className="min-h-0 bg-muted">
+        <Image
+          src={product.image}
+          alt={product.name}
+          width={900}
+          height={900}
+          className="aspect-[4/3] h-full w-full object-cover sm:aspect-square sm:h-auto"
+          sizes="(min-width: 640px) 40vw, 100vw"
+        />
+      </div>
 
-      <div className="px-5 pt-4 pb-5">
+      <div className="min-h-0 px-5 pt-4 pb-5 sm:overflow-hidden">
         <div className="flex items-baseline gap-2">
           <p className="font-display text-2xl font-semibold tabular-nums">{formatPrice(price)}</p>
           <p className="text-sm text-muted-foreground">/{product.unit}</p>
@@ -221,6 +223,6 @@ function ProductDetail({
           </div>
         ) : null}
       </div>
-    </>
+    </div>
   );
 }

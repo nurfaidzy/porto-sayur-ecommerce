@@ -512,7 +512,7 @@ export function CartSheet() {
                   <p className="mb-4 mt-4 text-sm text-mute">Isi semua kolom, kecuali catatan.</p>
                   <FieldGroup className="mt-4 gap-4">
                     <Field data-invalid={Boolean(errors.name)}>
-                      <FieldLabel htmlFor="name">Nama penerima</FieldLabel>
+                      <FieldLabel htmlFor="name">Nama penerima <span aria-hidden="true" className="text-destructive">*</span></FieldLabel>
                       <Input
                         id="name"
                         name="name"
@@ -530,7 +530,7 @@ export function CartSheet() {
                     </Field>
 
                     <Field data-invalid={Boolean(errors.phone)}>
-                      <FieldLabel htmlFor="phone">Nomor WhatsApp</FieldLabel>
+                      <FieldLabel htmlFor="phone">Nomor WhatsApp <span aria-hidden="true" className="text-destructive">*</span></FieldLabel>
                       <Input
                         id="phone"
                         name="phone"
@@ -551,7 +551,7 @@ export function CartSheet() {
                     </Field>
 
                     <Field data-invalid={Boolean(errors.address)}>
-                      <FieldLabel htmlFor="address">Alamat pengantaran</FieldLabel>
+                      <FieldLabel htmlFor="address">Alamat pengantaran <span aria-hidden="true" className="text-destructive">*</span></FieldLabel>
                       <Textarea
                         id="address"
                         name="address"

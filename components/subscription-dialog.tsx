@@ -132,7 +132,7 @@ export function SubscriptionDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="flex max-h-[calc(100dvh-1rem)] max-w-xl flex-col gap-0 overflow-hidden rounded-2xl border-border p-0 sm:max-h-[calc(100dvh-3rem)] sm:max-w-xl"
+        className="flex max-h-[calc(100dvh-1rem)] max-w-xl flex-col gap-0 overflow-hidden rounded-2xl border-border p-0 sm:max-h-[calc(100dvh-3rem)] sm:max-w-4xl"
       >
         <div className="flex items-start justify-between gap-4 border-b border-border bg-background px-5 py-4">
           <div>
@@ -156,7 +156,7 @@ export function SubscriptionDialog({
           </DialogClose>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-5 pb-8">
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-5 pb-8 sm:overflow-hidden sm:px-6">
           {sentHref ? (
             <Card className="border-0 bg-muted ring-0">
               <CardContent className="pt-5">
@@ -184,7 +184,8 @@ export function SubscriptionDialog({
               </CardContent>
             </Card>
           ) : (
-            <form id="subscription-form" onSubmit={submit} noValidate>
+            <form id="subscription-form" onSubmit={submit} noValidate className="sm:grid sm:grid-cols-2 sm:items-start sm:gap-6">
+              <div className="sm:min-w-0">
               <FieldSet>
                 <FieldLegend className="text-sm font-semibold">Pilih paket</FieldLegend>
                 <ToggleGroup
@@ -298,10 +299,12 @@ export function SubscriptionDialog({
                   </SelectContent>
                 </Select>
               </Field>
+              </div>
 
-              <FieldGroup className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div className="mt-5 sm:mt-0 sm:min-w-0">
+              <FieldGroup className="mt-0 grid gap-4 sm:grid-cols-1">
                 <Field data-invalid={Boolean(errors.name)}>
-                  <FieldLabel htmlFor="sub-name">Nama penerima</FieldLabel>
+                  <FieldLabel htmlFor="sub-name">Nama penerima <span aria-hidden="true" className="text-destructive">*</span></FieldLabel>
                   <Input
                     id="sub-name"
                     value={name}
@@ -317,7 +320,7 @@ export function SubscriptionDialog({
                 </Field>
 
                 <Field data-invalid={Boolean(errors.phone)}>
-                  <FieldLabel htmlFor="sub-phone">WhatsApp</FieldLabel>
+                  <FieldLabel htmlFor="sub-phone">WhatsApp <span aria-hidden="true" className="text-destructive">*</span></FieldLabel>
                   <Input
                     id="sub-phone"
                     type="tel"
@@ -338,7 +341,7 @@ export function SubscriptionDialog({
               </FieldGroup>
 
               <Field data-invalid={Boolean(errors.address)} className="mt-4">
-                <FieldLabel htmlFor="sub-address">Alamat antar</FieldLabel>
+                <FieldLabel htmlFor="sub-address">Alamat antar <span aria-hidden="true" className="text-destructive">*</span></FieldLabel>
                 <Textarea
                   id="sub-address"
                   rows={2}
@@ -370,6 +373,7 @@ export function SubscriptionDialog({
                   </CardContent>
                 </Card>
               ) : null}
+              </div>
             </form>
           )}
         </div>

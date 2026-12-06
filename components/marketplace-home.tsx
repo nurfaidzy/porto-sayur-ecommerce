@@ -312,6 +312,35 @@ export function MarketplaceHome() {
         </div>
       </section>
 
+      {flash.length ? (
+        <section id="flash" className="scroll-mt-[4.5rem] border-b border-line bg-surface-warm">
+          <div className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8 sm:py-20">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="font-display text-3xl font-bold tracking-[-0.04em] sm:text-4xl">
+                    Harga pagi ini
+                  </h2>
+                  <Badge variant="butter">Demo</Badge>
+                </div>
+                <p className="mt-3 max-w-xl leading-relaxed text-muted-foreground">
+                  Harga lebih rendah untuk stok terbatas. Angka promo adalah data contoh, bukan
+                  flash sale berjangka.
+                </p>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {flash.length} pilihan · stok terbatas
+              </p>
+            </div>
+            <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
+              {flash.map((product) => (
+                <ProductCard key={product.id} product={product} onOpen={setSelected} />
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
+
       <section id="paket" className="scroll-mt-[4.5rem] border-b border-line">
         <div className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8 sm:py-20">
           <div className="flex flex-wrap items-end justify-between gap-4">
