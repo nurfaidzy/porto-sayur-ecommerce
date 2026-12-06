@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { site, waLink } from "@/lib/site";
+import { site } from "@/lib/site";
 import { useCart } from "@/components/cart";
 import { useLocation } from "@/components/location";
+import { usePortfolioNotice } from "@/components/portfolio-notice";
 import { useSearch } from "@/components/search";
 import { MenuIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +40,7 @@ const nav = [
 
 export function SiteHeader() {
   const cart = useCart();
+  const { openNotice } = usePortfolioNotice();
   const { location, setLocation } = useLocation();
   const search = useSearch();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -147,14 +149,16 @@ export function SiteHeader() {
                       </Link>
                     </Button>
                   ))}
-                  <Button asChild variant="ghost" className="justify-start text-base font-medium">
-                    <a
-                      href={waLink("Halo Pasar Pagi, saya mau buka lapak.")}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Buka lapak
-                    </a>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="justify-start text-base font-medium"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      openNotice();
+                    }}
+                  >
+                    Buka lapak
                   </Button>
                 </nav>
               </SheetContent>
@@ -174,14 +178,14 @@ export function SiteHeader() {
                   {item.label}
                 </Link>
               ))}
-              <a
-                href={waLink("Halo Pasar Pagi, saya mau buka lapak.")}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={openNotice}
+                className="min-h-11 px-0 text-sm font-medium text-muted-foreground hover:bg-transparent hover:text-primary"
               >
                 Buka lapak
-              </a>
+              </Button>
             </nav>
 
             <div className="flex items-center gap-2">

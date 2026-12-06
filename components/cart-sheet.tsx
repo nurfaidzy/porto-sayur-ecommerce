@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { groupTotals, useCart } from "@/components/cart";
-import { CloseIcon, MinusIcon, PlusIcon, WhatsAppIcon } from "@/components/icons";
+import { usePortfolioNotice } from "@/components/portfolio-notice";
+import { CloseIcon, MinusIcon, PlusIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -41,7 +42,7 @@ import {
   productPrice,
   products,
 } from "@/lib/catalog";
-import { site, waLink } from "@/lib/site";
+
 
 type Errors = Partial<Record<"name" | "phone" | "address", string>>;
 
@@ -49,14 +50,14 @@ type Errors = Partial<Record<"name" | "phone" | "address", string>>;
 export function CartSheet() {
   const cart = useCart();
   const { isOpen, closeCart } = cart;
-  const [step, setStep] = useState<"cart" | "checkout" | "sent">("cart");
+  const { openNotice } = usePortfolioNotice();
+  const [step, setStep] = useState<"cart" | "checkout">("cart");
   const [sellerId, setSellerId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [note, setNote] = useState("");
   const [errors, setErrors] = useState<Errors>({});
-  const [waHref, setWaHref] = useState("");
   const [voucherInput, setVoucherInput] = useState("");
   const [voucherMessage, setVoucherMessage] = useState("");
 
@@ -65,7 +66,6 @@ export function CartSheet() {
     setStep("cart");
     setSellerId(null);
     setErrors({});
-    setWaHref("");
     setVoucherMessage("");
     closeCart();
   }
@@ -91,7 +91,7 @@ export function CartSheet() {
     if (name.trim().length < 2) next.name = "Tulis nama penerima, minimal 2 huruf.";
     const digits = phone.replace(/\D/g, "");
     if (digits.length < 9 || digits.length > 15)
-      next.phone = "Tulis nomor WhatsApp aktif, 9–15 angka.";
+      next.phone = "Tulis nomor telepon aktif, 9–15 angka.";
     if (address.trim().length < 10)
       next.address = "Tulis alamat lengkap: jalan, nomor rumah, kelurahan.";
     setErrors(next);
@@ -105,37 +105,7 @@ export function CartSheet() {
       return;
     }
 
-    const message = [
-      `Halo ${site.name}, saya mau pesan dari ${group.seller.name}:`,
-      ...group.lines.map(
-        ({ product, qty }) =>
-          `- ${product.name}: ${qty} ${product.unit.replace(/^1\s+/, "")}`,
-      ),
-      "",
-      `Subtotal: ${formatPrice(group.subtotal)}`,
-      totals.discount > 0 ? `Diskon ${cart.voucher}: -${formatPrice(totals.discount)}` : "",
-      `Ongkir (${totals.method.label}, ${totals.method.eta}): ${
-        totals.shipping === 0 ? "gratis" : formatPrice(totals.shipping)
-      }`,
-      `Perkiraan total: ${formatPrice(totals.total)}`,
-      "Berat asli dan ketersediaan dikonfirmasi penjual sebelum antar.",
-      "",
-      `Nama: ${name.trim()}`,
-      `WhatsApp: ${phone.trim()}`,
-      `Alamat: ${address.trim()}`,
-      note.trim() ? `Catatan: ${note.trim()}` : "",
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    const href = waLink(message);
-    setWaHref(href);
-    const link = document.createElement("a");
-    link.href = href;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.click();
-    setStep("sent");
+    openNotice();
   }
 
   function applyVoucher(event: React.FormEvent<HTMLFormElement>) {
@@ -158,24 +128,16 @@ export function CartSheet() {
         <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
           <div>
             <SheetTitle className="font-display text-xl font-semibold tracking-[-0.02em]">
-              {step === "cart"
-                ? "Keranjang"
-                : step === "checkout"
-                  ? "Pengiriman"
-                  : "Pesanan belum terkirim"}
+              {step === "cart" ? "Keranjang" : "Pengiriman"}
             </SheetTitle>
             <SheetDescription className="mt-0.5 text-sm text-muted-foreground">
               {step === "cart"
                 ? cart.count === 0
                   ? "Belum ada produk di keranjang."
                   : `${cart.count} item dari ${cart.groups.length} penjual`
-                : step === "checkout"
-                  ? group
-                    ? `${group.count} item · ${group.seller.city}`
-                    : "Isi data pengiriman"
-                  : group
-                    ? `Pesanan ke ${group.seller.name}`
-                    : "Tekan kirim di WhatsApp untuk mengirim pesanan."}
+                : group
+                  ? `${group.count} item · ${group.seller.city}`
+                  : "Isi data pengiriman"}
             </SheetDescription>
           </div>
           <SheetClose asChild>
@@ -530,7 +492,7 @@ export function CartSheet() {
                     </Field>
 
                     <Field data-invalid={Boolean(errors.phone)}>
-                      <FieldLabel htmlFor="phone">Nomor WhatsApp <span aria-hidden="true" className="text-destructive">*</span></FieldLabel>
+                      <FieldLabel htmlFor="phone">Nomor telepon <span aria-hidden="true" className="text-destructive">*</span></FieldLabel>
                       <Input
                         id="phone"
                         name="phone"
@@ -615,76 +577,6 @@ export function CartSheet() {
                   </FieldGroup>
                 </form>
               ) : null}
-
-              {step === "sent" && group && totals ? (
-                <div className="py-4">
-                  <p className="text-sm text-mute">Chat WhatsApp sudah terbuka.</p>
-                  <p className="mt-2 text-sm leading-relaxed text-mute">
-                    Pesanan ke {group.seller.name} masuk setelah kamu menekan kirim di WhatsApp.
-                    Kalau tab tidak terbuka, tekan tombol di bawah. Penjual mengonfirmasi stok, berat,
-                    dan ongkir sebelum antar.
-                  </p>
-
-                  <ul className="mt-5 divide-y divide-line border-y border-line">
-                    {group.lines.map(({ product, qty }) => (
-                      <li key={product.id} className="flex justify-between gap-4 py-2 text-sm">
-                        <span>
-                          {product.name} · {qty} {product.unit}
-                        </span>
-                        <span className="tabular-nums">
-                          {formatPrice(productPrice(product) * qty)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                  <dl className="mt-3 space-y-1 text-sm">
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-mute">Subtotal</dt>
-                      <dd className="tabular-nums">{formatPrice(group.subtotal)}</dd>
-                    </div>
-                    {totals.discount > 0 ? (
-                      <div className="flex justify-between gap-4">
-                        <dt className="text-mute">Diskon {cart.voucher}</dt>
-                        <dd className="tabular-nums">−{formatPrice(totals.discount)}</dd>
-                      </div>
-                    ) : null}
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-mute">Ongkir · {totals.method.label}</dt>
-                      <dd className="tabular-nums">
-                        {totals.shipping === 0 ? "Gratis" : formatPrice(totals.shipping)}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between gap-4 border-t border-line pt-2 text-base font-medium">
-                      <dt>Perkiraan total</dt>
-                      <dd className="tabular-nums">{formatPrice(totals.total)}</dd>
-                    </div>
-                  </dl>
-
-                  <div className="mt-4 border-t border-line pt-3 text-sm">
-                    <p className="text-mute">Kirim ke</p>
-                    <p className="mt-1 font-medium">{name}</p>
-                    <p className="text-mute">{phone}</p>
-                    <p className="mt-1 leading-relaxed text-mute">{address}</p>
-                  </div>
-
-                  <div className="sticky bottom-0 -mx-5 mt-5 border-t border-line bg-canvas px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-                    <Button asChild size="pill" className="w-full">
-                      <a href={waHref} target="_blank" rel="noopener noreferrer">
-                        <WhatsAppIcon className="size-4" />
-                        Buka WhatsApp
-                      </a>
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      onClick={() => setStep("cart")}
-                      className="mt-2 w-full"
-                    >
-                      Kembali ke keranjang
-                    </Button>
-                  </div>
-                </div>
-              ) : null}
             </div>
 
             {step === "checkout" && group && totals ? (
@@ -712,12 +604,11 @@ export function CartSheet() {
                   </div>
                 </dl>
                 <p className="mt-2 text-xs leading-relaxed text-mute">
-                  Berat, stok, dan ongkir dikonfirmasi penjual sebelum antar. Pesanan ini baru
-                  terkirim setelah kamu menekan kirim di WhatsApp.
+                  Berat, stok, dan ongkir dikonfirmasi penjual sebelum antar. Ini demo
+                  portofolio; pesanan tidak dikirim ke penjual.
                 </p>
                 <Button type="submit" form="checkout" size="pill" className="mt-3 w-full">
-                  <WhatsAppIcon className="size-4" />
-                  Kirim pesanan via WhatsApp
+                  Kirim pesanan (demo)
                 </Button>
               </div>
             ) : null}

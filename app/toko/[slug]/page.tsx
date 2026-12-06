@@ -7,6 +7,7 @@ import { SellerProducts } from "@/components/seller-products";
 import { SearchProvider } from "@/components/search";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
+import { PortfolioNoticeButton } from "@/components/portfolio-notice-button";
 import {
   deliveryOptions,
   formatPrice,
@@ -15,7 +16,7 @@ import {
   productsOfSeller,
   sellers,
 } from "@/lib/catalog";
-import { site, waLink } from "@/lib/site";
+import { site } from "@/lib/site";
 
 export function generateStaticParams() {
   return sellers.map((seller) => ({ slug: seller.slug }));
@@ -71,15 +72,7 @@ export default async function SellerPage({ params }: { params: Promise<{ slug: s
                     <p className="mt-3 text-sm text-mute">Jadwal: {seller.schedule}</p>
 
                     <div className="mt-6 flex flex-wrap gap-3">
-                      <Button asChild size="pill">
-                        <a
-                          href={waLink(`Halo ${seller.name}, saya mau tanya stok dan jadwal antar.`)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Chat penjual
-                        </a>
-                      </Button>
+                      <PortfolioNoticeButton size="pill">Chat penjual</PortfolioNoticeButton>
                       <Button asChild variant="outline" size="pill">
                         <Link href="#produk">Lihat produk</Link>
                       </Button>
@@ -118,7 +111,7 @@ export default async function SellerPage({ params }: { params: Promise<{ slug: s
                   <SellerProducts products={products} />
                 </div>
                 <p className="mt-8 max-w-2xl text-sm leading-relaxed text-mute">
-                  Stok dan berat dikonfirmasi penjual lewat WhatsApp sebelum antar. Tidak ada
+                  Stok dan berat dikonfirmasi penjual sebelum antar. Tidak ada
                   pembayaran di muka di prototype ini.
                 </p>
               </div>

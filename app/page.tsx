@@ -21,7 +21,7 @@ const faq = [
   },
   {
     q: "Bagaimana kalau sayur tidak segar?",
-    a: "Penjual mengirim foto dan berat asli sebelum antar. Kalau tidak sesuai, ajukan ganti lewat WhatsApp dengan bukti foto.",
+    a: "Penjual mengirim foto dan berat asli sebelum antar. Kalau tidak sesuai, ajukan ganti lewat kanal demo dengan bukti foto.",
   },
   {
     q: "Apakah harga sudah final?",

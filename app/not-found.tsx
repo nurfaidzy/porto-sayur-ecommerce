@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { WhatsAppIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { waLink } from "@/lib/site";
+import { PortfolioNoticeButton } from "@/components/portfolio-notice-button";
 
 export const metadata: Metadata = {
   title: "Halaman tidak ditemukan — Pasar Pagi",
-  description: "Halaman yang kamu cari tidak ada. Kembali ke katalog Pasar Pagi atau tanya penjual lewat WhatsApp.",
+  description: "Halaman yang kamu cari tidak ada. Kembali ke katalog Pasar Pagi atau tanya penjual lewat kanal demo.",
 };
 
 export default function NotFound() {
@@ -23,23 +22,16 @@ export default function NotFound() {
         </h1>
         <p className="mt-4 max-w-md leading-relaxed text-mute">
           Alamat ini tidak ada atau sudah dipindah. Balik ke katalog, atau tanya penjual
-          lewat WhatsApp.
+          lewat kanal demo.
         </p>
 
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild size="pill">
             <Link href="/">Kembali ke beranda</Link>
           </Button>
-          <Button asChild variant="outline" size="pill">
-            <a
-              href={waLink("Halo Pasar Pagi, saya mau tanya stok hari ini.")}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <WhatsAppIcon className="size-4" />
-              Tanya via WhatsApp
-            </a>
-          </Button>
+          <PortfolioNoticeButton variant="outline" size="pill">
+            Tanya penjual
+          </PortfolioNoticeButton>
         </div>
       </div>
 

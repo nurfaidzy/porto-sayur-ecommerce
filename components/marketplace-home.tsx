@@ -480,8 +480,8 @@ export function MarketplaceHome() {
                 Bahan dapur datang tanpa perlu diingat
               </h2>
               <p className="mt-3 max-w-xl leading-relaxed text-canvas">
-                Pilih paket, hari antar, dan alamat. Demo ini menyiapkan pesan WhatsApp untuk
-                penjual; belum ada penagihan atau pengingat otomatis.
+                Pilih paket, hari antar, dan alamat. Ini demo portofolio; tidak ada pesan,
+                penagihan, atau pengingat otomatis yang dikirim.
               </p>
             </div>
             <Button
