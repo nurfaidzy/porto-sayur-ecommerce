@@ -14,6 +14,7 @@ import {
   type Product,
 } from "@/lib/catalog";
 import { useLocation } from "@/components/location";
+import { useCart } from "@/components/cart";
 import { useSearch } from "@/components/search";
 import { ArrowRightIcon, PlusIcon } from "@/components/icons";
 import { CartBar } from "@/components/cart-bar";
@@ -27,11 +28,13 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 export function MarketplaceHome() {
   const { location } = useLocation();
+  const cart = useCart();
   const { query, setQuery } = useSearch();
   const [category, setCategory] = useState<CategoryId | "semua">("semua");
   const [selected, setSelected] = useState<Product | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [subscriptionOpen, setSubscriptionOpen] = useState(false);
+  const [railEdge, setRailEdge] = useState({ prev: false, next: true });
   const railRef = useRef<HTMLUListElement>(null);
 
   const localProducts = useMemo(() => productsInLocation(location.id), [location.id]);
@@ -216,12 +219,9 @@ export function MarketplaceHome() {
                         className="zoom aspect-[4/3] w-full object-cover"
                       />
                     </span>
-                    <span className="mt-3 flex items-start justify-between gap-3">
-                      <span className="min-w-0">
-                        <span className="block text-lg font-semibold">{item.label}</span>
-                        <span className="mt-0.5 block text-sm text-mute">{count} produk</span>
-                      </span>
-                      <ArrowRightIcon className="mt-1 size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                    <span className="mt-3 block">
+                      <span className="block text-lg font-semibold">{item.label}</span>
+                      <span className="mt-0.5 block text-sm text-mute">{count} produk</span>
                     </span>
                   </Button>
                 );
@@ -232,37 +232,68 @@ export function MarketplaceHome() {
 
       <section id="musim" className="scroll-mt-[4.5rem] border-b border-line bg-surface">
         <div className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8 sm:py-20">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="font-display text-3xl font-bold tracking-[-0.04em] sm:text-4xl">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">
+                Panen pagi · Sleman
+              </p>
+              <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.04em] sm:text-4xl">
                 Lagi musim di pasar pagi
               </h2>
-              <p className="mt-3 max-w-xl leading-relaxed text-mute">
+              <p className="mt-3 max-w-xl leading-relaxed text-muted-foreground">
                 Kentang, buncis, dan sayur daun dari lapak sekitar. Stok mengikuti panen pagi,
                 jadi pilih yang tersedia hari ini.
               </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Badge variant="butter">{seasonal.length} pilihan musim</Badge>
+                <Badge variant="outline">Diperbarui 06.00 WIB</Badge>
+                <Badge variant="outline">Antar 1–2 jam</Badge>
+              </div>
             </div>
-            <div className="flex items-center gap-4">
-              <Button
-                type="button"
-                variant="outline"
-                size="icon-touch"
-                onClick={() => {
-                  railRef.current?.scrollBy({
-                    left: 260,
-                    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-                      ? "auto"
-                      : "smooth",
-                  });
-                }}
-                aria-controls="musim-rail"
-                aria-label="Geser produk musim"
-                title="Geser produk"
-              >
-                <ArrowRightIcon className="size-4" />
-              </Button>
+            <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-touch"
+                  onClick={() => {
+                    railRef.current?.scrollBy({
+                      left: -300,
+                      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                        ? "auto"
+                        : "smooth",
+                    });
+                  }}
+                  aria-controls="musim-rail"
+                  aria-label="Lihat produk musim sebelumnya"
+                  disabled={!railEdge.prev}
+                >
+                  <ArrowRightIcon className="size-4 rotate-180" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-touch"
+                  onClick={() => {
+                    railRef.current?.scrollBy({
+                      left: 300,
+                      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                        ? "auto"
+                        : "smooth",
+                    });
+                  }}
+                  aria-controls="musim-rail"
+                  aria-label="Lihat produk musim berikutnya"
+                  disabled={!railEdge.next}
+                >
+                  <ArrowRightIcon className="size-4" />
+                </Button>
+              </div>
               <Button asChild variant="link" className="min-h-11 px-0">
-                <Link href="#sayur">Semua produk</Link>
+                <Link href="#sayur">
+                  Semua produk
+                  <ArrowRightIcon className="size-4" />
+                </Link>
               </Button>
             </div>
           </div>
@@ -272,41 +303,75 @@ export function MarketplaceHome() {
               ref={railRef}
               id="musim-rail"
               tabIndex={0}
+              role="region"
               aria-label="Produk lagi musim"
+              onScroll={(event) => {
+                const rail = event.currentTarget;
+                setRailEdge({
+                  prev: rail.scrollLeft > 4,
+                  next: rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4,
+                });
+              }}
               className="-mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
             >
-            {seasonal.map((product) => (
-              <li key={product.id} className="w-[220px] shrink-0 snap-start sm:w-[222px]">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => setSelected(product)}
-                  className="group h-auto w-full justify-start p-0 text-left hover:bg-transparent"
-                >
-                  <span className="block overflow-hidden rounded-2xl bg-paper">
-                    <Image
-                      src={product.image}
-                      alt={product.name}
-                      width={900}
-                      height={900}
-                      sizes="240px"
-                      className="zoom aspect-[4/3] w-full object-cover mix-blend-multiply"
-                    />
-                  </span>
-                  <span className="mt-3 flex items-start justify-between gap-3">
-                    <span className="min-w-0">
-                      <span className="block truncate font-semibold">{product.name}</span>
-                      <span className="mt-0.5 block text-xs text-mute">
-                        {sellerOf(product).area} · per {product.unit}
-                      </span>
-                    </span>
-                    <span className="shrink-0 text-sm font-bold tabular-nums">
-                      {formatPrice(productPrice(product))}
-                    </span>
-                  </span>
-                </Button>
-              </li>
-            ))}
+              {seasonal.map((product) => {
+                const seller = sellerOf(product);
+                return (
+                  <li key={product.id} className="w-[264px] shrink-0 snap-start sm:w-[288px]">
+                    <Card className="group h-full gap-0 overflow-hidden rounded-2xl border-border bg-card p-0 ring-0 transition-colors hover:border-primary">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={() => setSelected(product)}
+                        aria-label={`Lihat detail ${product.name}`}
+                        className="h-auto w-full rounded-none p-0 text-left hover:bg-transparent"
+                      >
+                        <span className="relative block aspect-[4/3] w-full overflow-hidden bg-muted">
+                          <Image
+                            src={product.image}
+                            alt={product.name}
+                            width={900}
+                            height={900}
+                            sizes="(min-width: 1024px) 288px, 264px"
+                            className="zoom size-full object-cover mix-blend-multiply"
+                          />
+                          {product.flash ? (
+                            <span className="absolute left-3 top-3">
+                              <Badge variant="butter">Harga pagi</Badge>
+                            </span>
+                          ) : null}
+                        </span>
+                      </Button>
+                      <div className="flex flex-1 flex-col p-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="truncate text-base font-semibold">{product.name}</p>
+                            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                              {seller.area}
+                            </p>
+                          </div>
+                          <Button
+                            type="button"
+                            variant="butter"
+                            size="icon-touch"
+                            onClick={() => cart.add(product.id, 1)}
+                            aria-label={`Tambah ${product.name} ke keranjang`}
+                            className="shrink-0"
+                          >
+                            <PlusIcon className="size-4" />
+                          </Button>
+                        </div>
+                        <p className="mt-auto pt-3 text-base font-bold tabular-nums">
+                          {formatPrice(productPrice(product))}
+                          <span className="ml-1 text-xs font-normal text-muted-foreground">
+                            /{product.unit}
+                          </span>
+                        </p>
+                      </div>
+                    </Card>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </div>
