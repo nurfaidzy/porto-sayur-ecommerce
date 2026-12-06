@@ -7,7 +7,7 @@ import { useCart } from "@/components/cart";
 import { useLocation } from "@/components/location";
 import { usePortfolioNotice } from "@/components/portfolio-notice";
 import { useSearch } from "@/components/search";
-import { MenuIcon } from "@/components/icons";
+import { MenuIcon, SearchIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -55,17 +55,7 @@ export function SiteHeader() {
         compact ? "py-2.5" : "py-2"
       }`}
     >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        className="size-5 shrink-0 text-muted-foreground"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      >
-        <circle cx="11" cy="11" r="7" />
-        <path d="m16.5 16.5 4 4" />
-      </svg>
+      <SearchIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
       <Label htmlFor={id} className="sr-only">
         Cari bahan masakan
       </Label>

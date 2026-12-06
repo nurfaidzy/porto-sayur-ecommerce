@@ -28,14 +28,14 @@ export function ProductCard({
 
   return (
     <li className="lift flex min-w-0 flex-col">
-      <Card className="group gap-0 rounded-2xl border border-border bg-card p-3 ring-0 transition-all hover:border-primary hover:shadow-[0_14px_34px_-26px_rgba(16,36,28,0.35)]">
+      <Card className="group gap-0 rounded-2xl border border-border bg-card p-3 ring-0 transition-[border-color,box-shadow] duration-150 ease-out hover:border-primary hover:shadow-[0_14px_34px_-26px_rgba(16,36,28,0.35)]">
         <div className="relative">
         <Button
           type="button"
           variant="ghost"
           onClick={() => onOpen(product)}
           aria-label={`Lihat detail ${product.name}`}
-          className="h-auto w-full scroll-mt-24 rounded-xl p-0 hover:bg-transparent"
+          className="h-auto w-full scroll-mt-24 rounded-lg p-0 hover:bg-transparent"
         >
           <Image
             src={product.image}
@@ -44,7 +44,7 @@ export function ProductCard({
             height={900}
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 32vw, 46vw"
             priority={priority}
-            className="zoom aspect-square w-full rounded-xl object-cover mix-blend-multiply"
+            className="zoom aspect-square w-full rounded-lg object-cover mix-blend-multiply"
           />
         </Button>
 
@@ -52,7 +52,7 @@ export function ProductCard({
           {product.flash ? (
             <div className="flex flex-col items-start gap-1">
               <Badge variant="butter">Harga pagi</Badge>
-              <Badge variant="outline" className="bg-card/90">
+              <Badge variant="outline" className="bg-card">
                 Sisa {product.flash.stockLeft}
               </Badge>
             </div>

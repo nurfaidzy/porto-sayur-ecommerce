@@ -141,10 +141,10 @@ export function MarketplaceHome() {
                 className="zoom h-full w-full object-cover"
               />
               <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-4">
-                <Badge variant="secondary" className="bg-background/95">
+                <Badge variant="secondary" className="bg-background">
                   Pagi ini di pasar
                 </Badge>
-                <Badge variant="secondary" className="bg-background/95">
+                <Badge variant="secondary" className="bg-background">
                   Panen 04.30
                 </Badge>
               </div>
@@ -152,7 +152,7 @@ export function MarketplaceHome() {
 
             <Card
               id="promo"
-              className="absolute inset-x-4 bottom-4 z-10 gap-1 rounded-2xl border-border bg-background/95 p-4 shadow-[0_24px_50px_-25px_rgba(16,36,28,0.45)] ring-0 backdrop-blur lg:inset-x-6 lg:bottom-6"
+              className="absolute inset-x-4 bottom-4 z-10 gap-1 rounded-2xl border-border bg-background p-4 shadow-[0_24px_50px_-25px_rgba(16,36,28,0.45)] ring-0 lg:inset-x-6 lg:bottom-6"
             >
               <div className="flex items-center justify-between gap-3">
                 <p className="font-semibold">Harga pagi ini</p>
@@ -234,7 +234,7 @@ export function MarketplaceHome() {
                       index % 2 === 0 ? "bg-muted" : "bg-secondary"
                     } hover:bg-secondary`}
                   >
-                    <span className="block overflow-hidden rounded-xl bg-paper">
+                    <span className="block overflow-hidden rounded-lg bg-paper">
                       <Image
                         src={item.image}
                         alt=""
@@ -464,7 +464,7 @@ export function MarketplaceHome() {
                     onClick={() => setSelected(product)}
                     className="group h-auto w-full flex-col items-stretch justify-start gap-0 p-0 text-left hover:bg-transparent"
                   >
-                  <span className="relative block overflow-hidden rounded-xl bg-surface">
+                  <span className="relative block overflow-hidden rounded-lg bg-surface">
                     <Image
                       src={product.image}
                       alt={product.name}
@@ -473,7 +473,7 @@ export function MarketplaceHome() {
                       sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                       className="zoom aspect-[4/3] w-full object-cover mix-blend-multiply"
                     />
-                    <span className="absolute left-3 top-3 rounded-full bg-paper/95 px-3 py-1 text-xs font-semibold text-primary backdrop-blur">
+                    <span className="absolute left-3 top-3 rounded-full bg-background px-3 py-1 text-xs font-semibold text-primary">
                       {product.servings ?? "Paket"}
                     </span>
                   </span>
@@ -573,7 +573,7 @@ export function MarketplaceHome() {
                 className="group flex min-h-24 w-full items-center justify-start gap-4 rounded-2xl px-4 py-4 text-left"
               >
                 <Link href="#jual">
-                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-paper/70 text-ink">
+                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-background text-ink">
                   <PlusIcon className="size-5" />
                 </span>
                 <span className="min-w-0 flex-1">
