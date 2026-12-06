@@ -337,7 +337,7 @@ export function MarketplaceHome() {
                   next: rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4,
                 });
               }}
-              className="-mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+              className="-mx-5 flex cursor-grab snap-x gap-4 overflow-x-auto px-5 pb-2 active:cursor-grabbing [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
             >
               {seasonal.map((product) => {
                 const seller = sellerOf(product);
