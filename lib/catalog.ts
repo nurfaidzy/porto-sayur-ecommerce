@@ -47,6 +47,7 @@ export type Product = {
   badge?: string;
   sponsored?: boolean;
   bundle?: string[];
+  pairsWith?: string[];
   flash?: { price: number; stockLeft: number; stockTotal: number };
 };
 
@@ -230,6 +231,7 @@ export const products: Product[] = [
     image: "/images/bayam-900.webp",
     thumb: "/images/bayam-200.webp",
     note: "Daun tebal, batang muda. Cukup untuk 2–3 porsi.",
+    pairsWith: ["bawang-putih", "cabai"],
     badge: "Paling dicari",
   },
   {
@@ -243,6 +245,7 @@ export const products: Product[] = [
     image: "/images/kangkung-900.webp",
     thumb: "/images/kangkung-200.webp",
     note: "Dipetik pagi, masih renyah.",
+    pairsWith: ["bawang-putih", "cabai"],
   },
   {
     id: "tomat",
@@ -255,6 +258,7 @@ export const products: Product[] = [
     image: "/images/tomat-900.webp",
     thumb: "/images/tomat-200.webp",
     note: "Matang pohon, tidak asam.",
+    pairsWith: ["bawang-merah", "cabai"],
   },
   {
     id: "wortel",
@@ -267,6 +271,7 @@ export const products: Product[] = [
     image: "/images/wortel-900.webp",
     thumb: "/images/wortel-200.webp",
     note: "Manis, cocok untuk sup.",
+    pairsWith: ["kentang", "buncis"],
   },
   {
     id: "brokoli",
@@ -279,6 +284,7 @@ export const products: Product[] = [
     image: "/images/brokoli-900.webp",
     thumb: "/images/brokoli-200.webp",
     note: "Padat, kuntum rapat.",
+    pairsWith: ["bawang-putih"],
   },
   {
     id: "timun",
@@ -292,6 +298,7 @@ export const products: Product[] = [
     image: "/images/timun-900.webp",
     thumb: "/images/timun-200.webp",
     note: "Tipis kulit, banyak air.",
+    pairsWith: ["cabai"],
     flash: { price: 7500, stockLeft: 7, stockTotal: 20 },
   },
   {
@@ -306,6 +313,7 @@ export const products: Product[] = [
     image: "/images/cabai-900.webp",
     thumb: "/images/cabai-200.webp",
     note: "Merah dan kuning, pedasnya beda.",
+    pairsWith: ["bawang-merah", "bawang-putih"],
     flash: { price: 6400, stockLeft: 8, stockTotal: 24 },
   },
   {
@@ -319,6 +327,7 @@ export const products: Product[] = [
     image: "/images/bawang-merah-900.webp",
     thumb: "/images/bawang-merah-200.webp",
     note: "Kering, mudah dikupas.",
+    pairsWith: ["cabai"],
   },
   {
     id: "paket-sop",
@@ -333,6 +342,7 @@ export const products: Product[] = [
     image: "/images/paket-sop-900.webp",
     thumb: "/images/paket-sop-200.webp",
     note: "Wortel, kentang, buncis, daun bawang.",
+    pairsWith: ["bawang-putih", "daun-bawang"],
     bundle: ["wortel", "kentang", "buncis", "daun-bawang"],
     badge: "Hemat 5.000",
   },
@@ -348,6 +358,7 @@ export const products: Product[] = [
     image: "/images/paket-tumis-900.webp",
     thumb: "/images/paket-tumis-200.webp",
     note: "Kangkung, bawang putih, cabai, bawang merah.",
+    pairsWith: ["bawang-putih", "cabai"],
     bundle: ["kangkung", "bawang-putih", "cabai", "bawang-merah"],
   },
   {
@@ -362,6 +373,7 @@ export const products: Product[] = [
     image: "/images/paket-capcay-900.webp",
     thumb: "/images/paket-capcay-200.webp",
     note: "Wortel, buncis, sawi, bawang putih.",
+    pairsWith: ["bawang-putih", "cabai"],
     bundle: ["wortel", "buncis", "sawi", "bawang-putih"],
   },
   {
@@ -376,6 +388,7 @@ export const products: Product[] = [
     image: "/images/paket-lodeh-900.webp",
     thumb: "/images/paket-lodeh-200.webp",
     note: "Terong, kacang panjang, cabai, bawang merah.",
+    pairsWith: ["bawang-merah", "daun-bawang"],
     bundle: ["terong", "kacang-panjang", "cabai", "bawang"],
   },
   {
@@ -439,6 +452,7 @@ export const products: Product[] = [
     image: "/images/kentang-900.webp",
     thumb: "/images/kentang-200.webp",
     note: "Cocok untuk sup dan perkedel.",
+    pairsWith: ["buncis", "daun-bawang"],
   },
   {
     id: "buncis",
@@ -451,6 +465,7 @@ export const products: Product[] = [
     image: "/images/buncis-900.webp",
     thumb: "/images/buncis-200.webp",
     note: "Renyah; potong ujung sebelum ditumis.",
+    pairsWith: ["kentang", "wortel"],
   },
   {
     id: "sawi",
@@ -463,6 +478,7 @@ export const products: Product[] = [
     image: "/images/sawi-900.webp",
     thumb: "/images/sawi-200.webp",
     note: "Daun lebar, batang manis.",
+    pairsWith: ["bawang-putih", "cabai"],
   },
   {
     id: "terong",
@@ -475,6 +491,7 @@ export const products: Product[] = [
     image: "/images/terong-900.webp",
     thumb: "/images/terong-200.webp",
     note: "Ungu atau putih, pilih saat memesan.",
+    pairsWith: ["cabai", "bawang-merah"],
   },
   {
     id: "jagung",
@@ -487,6 +504,7 @@ export const products: Product[] = [
     image: "/images/jagung-900.webp",
     thumb: "/images/jagung-200.webp",
     note: "Manis; rebus, bakar, atau buat sup.",
+    pairsWith: ["daun-bawang"],
   },
   {
     id: "labu-siam",
@@ -499,6 +517,7 @@ export const products: Product[] = [
     image: "/images/labu-siam-900.webp",
     thumb: "/images/labu-siam-200.webp",
     note: "Muda dan sedikit biji.",
+    pairsWith: ["daun-bawang"],
   },
   {
     id: "kacang-panjang",
@@ -511,6 +530,7 @@ export const products: Product[] = [
     image: "/images/kacang-panjang-900.webp",
     thumb: "/images/kacang-panjang-200.webp",
     note: "Untuk tumis, lodeh, atau urap.",
+    pairsWith: ["cabai", "bawang-merah"],
   },
   {
     id: "daun-bawang",
@@ -523,6 +543,7 @@ export const products: Product[] = [
     image: "/images/daun-bawang-900.webp",
     thumb: "/images/daun-bawang-200.webp",
     note: "Untuk taburan, telur dadar, dan sup.",
+    pairsWith: ["bawang-merah"],
   },
   {
     id: "bawang-putih",
@@ -535,6 +556,7 @@ export const products: Product[] = [
     image: "/images/bawang-putih-900.webp",
     thumb: "/images/bawang-putih-200.webp",
     note: "Siung besar, mudah dikupas.",
+    pairsWith: ["cabai"],
   },
   {
     id: "jahe",
@@ -547,6 +569,7 @@ export const products: Product[] = [
     image: "/images/jahe-900.webp",
     thumb: "/images/jahe-200.webp",
     note: "Pedas hangat untuk wedang dan bumbu.",
+    pairsWith: ["kunyit"],
   },
   {
     id: "kunyit",
@@ -559,6 +582,7 @@ export const products: Product[] = [
     image: "/images/kunyit-900.webp",
     thumb: "/images/kunyit-200.webp",
     note: "Untuk bumbu, jamu, dan marinasi.",
+    pairsWith: ["jahe"],
   },
   {
     id: "cabai-hijau",
@@ -571,6 +595,7 @@ export const products: Product[] = [
     image: "/images/cabai-hijau-900.webp",
     thumb: "/images/cabai-hijau-200.webp",
     note: "Pedas segar untuk sambal dan tumis.",
+    pairsWith: ["bawang-merah"],
   },
 ];
 

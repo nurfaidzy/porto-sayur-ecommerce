@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { formatPrice, productPrice, sellerOf, type Product } from "@/lib/catalog";
+import { formatPrice, productPrice, products, sellerOf, type Product } from "@/lib/catalog";
 import { useCart } from "@/components/cart";
-import { ChevronRightIcon, CloseIcon, MinusIcon, PlusIcon } from "@/components/icons";
+import { CheckIcon, ChevronRightIcon, CloseIcon, MinusIcon, PlusIcon } from "@/components/icons";
 import { useFocusTrap } from "@/components/use-focus-trap";
 
 export function ProductDialog({
@@ -57,8 +57,12 @@ function ProductDetail({
   const seller = sellerOf(product);
   const ref = useRef<HTMLDivElement>(null);
   const [qty, setQty] = useState(1);
+  const [added, setAdded] = useState<string[]>([]);
   const price = productPrice(product);
   const maxQty = 99;
+  const pairProducts = (product.pairsWith ?? [])
+    .map((id) => products.find((item) => item.id === id))
+    .filter((item): item is Product => item !== undefined && item.id !== product.id);
 
   useFocusTrap(ref, true, onClose);
 
@@ -184,6 +188,58 @@ function ProductDetail({
         >
           Tambah ke keranjang · {formatPrice(price * qty)}
         </button>
+
+        {pairProducts.length ? (
+          <div className="mt-6 border-t border-line pt-5">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="text-sm font-semibold">Lengkapi pesanan</p>
+              <p className="text-xs text-mute">Bahan pendamping</p>
+            </div>
+            <ul className="mt-3 grid gap-2">
+              {pairProducts.map((pair) => {
+                const isAdded = added.includes(pair.id);
+                return (
+                  <li
+                    key={pair.id}
+                    className="flex items-center gap-3 rounded-xl border border-line bg-paper p-2"
+                  >
+                    <span className="size-12 shrink-0 overflow-hidden rounded-lg bg-surface">
+                      <Image
+                        src={pair.thumb}
+                        alt=""
+                        width={160}
+                        height={160}
+                        className="size-full object-cover"
+                      />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold">{pair.name}</span>
+                      <span className="mt-0.5 block text-xs text-mute">
+                        {formatPrice(productPrice(pair))} / {pair.unit}
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        cart.add(pair.id, 1);
+                        setAdded((prev) => (prev.includes(pair.id) ? prev : [...prev, pair.id]));
+                      }}
+                      disabled={isAdded}
+                      aria-label={isAdded ? `${pair.name} sudah ditambahkan` : `Tambah ${pair.name}`}
+                      className={`grid size-11 shrink-0 place-items-center rounded-full transition-colors ${
+                        isAdded
+                          ? "bg-mint text-primary"
+                          : "bg-accent text-ink hover:bg-primary hover:text-canvas active:scale-[0.94]"
+                      }`}
+                    >
+                      {isAdded ? <CheckIcon className="size-4" /> : <PlusIcon className="size-4" />}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : null}
       </div>
     </motion.div>
   );
