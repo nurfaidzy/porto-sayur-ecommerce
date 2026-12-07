@@ -55,4 +55,6 @@ To use a root custom domain:
 
 ## Last deploy
 
-- Status: **workflow added; Pages source must be enabled once before the first successful deploy.**
+- Status: **live** at `https://nurfaidzy.github.io/porto-sayur-ecommerce/`.
+- Verified: home, seller page, sitemap, robots, manifest, OG image, and WebP assets return 200; desktop and 390px have no broken images or horizontal overflow.
+- GitHub Actions workflow: successful Pages deployment from `master`.
