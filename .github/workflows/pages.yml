@@ -34,8 +34,6 @@ jobs:
           NEXT_PUBLIC_SITE_URL: https://nurfaidzy.github.io/porto-sayur-ecommerce
       - run: touch out/.nojekyll
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
