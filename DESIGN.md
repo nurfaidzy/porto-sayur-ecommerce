@@ -96,7 +96,7 @@ Header height is about **140px desktop / 188px mobile** including the announceme
 
 `hero → trust strip → kategori → musim → flash → paket → langganan → penjual → sayur/catalogue → jual → FAQ → footer`.
 
-- **Hero**: white split `minmax(0,.9fr) minmax(0,1.1fr)`, minimum height `calc(100svh - 8.75rem)` at `lg`. Left: eyebrow, two-line H1, supporting copy, two CTAs, trust facts, 3-stat row. Right: full-bleed market photograph with mint/chip overlays and one **white floating price card** (`#promo`) carrying three quick product rows. The photo is not a separate framed card on a tinted background.
+- **Hero**: white split `minmax(0,.9fr) minmax(0,1.1fr)`, minimum height `calc(100svh - 8.75rem)` at `lg`. Left: plain eyebrow, two-line H1, supporting copy, two CTAs, 3-stat row. Right: full-bleed market photograph with one **white floating price card** (`#promo`) carrying three quick product rows. The photo is not a separate framed card on a tinted background.
 - **Trust strip**: a thin three-column ruled band, not cards.
 - **Categories**: 2 columns mobile / 4 desktop; photo, label, count; one soft mint or white tint, never a rainbow.
 - **Seasonal rail**: horizontal snap rail with a vertical rhythm break; edge arrows disabled at ends; warm/mint surface.

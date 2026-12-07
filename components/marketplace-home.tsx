@@ -11,7 +11,6 @@ import {
   productsInLocation,
   sellerOf,
   sellersInLocation,
-  vouchers,
   type CategoryId,
   type Product,
 } from "@/lib/catalog";
@@ -20,7 +19,7 @@ import { scrollToId } from "@/lib/utils";
 import { assetPath } from "@/lib/site";
 import { useCart } from "@/components/cart";
 import { useSearch } from "@/components/search";
-import { ArrowRightIcon, CheckIcon, PlusIcon } from "@/components/icons";
+import { ArrowRightIcon, PlusIcon } from "@/components/icons";
 import { CartBar } from "@/components/cart-bar";
 import { ProductCard } from "@/components/product-card";
 import { ProductDialog } from "@/components/product-dialog";
@@ -96,9 +95,9 @@ export function MarketplaceHome() {
         <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-10 sm:px-8 lg:min-h-[calc(100svh-8.75rem)] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-stretch lg:gap-14 lg:py-14">
           <div className="flex flex-col justify-center">
             <div className="flex flex-wrap items-center gap-3">
-              <Badge variant="secondary" className="h-8 px-3">
+              <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">
                 Pasar pagi · {location.label}
-              </Badge>
+              </p>
               <span className="text-xs text-muted-foreground">
                 Buka 05.00–15.00 WIB
               </span>
@@ -108,7 +107,7 @@ export function MarketplaceHome() {
             </h1>
             <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">
               Sayur segar, bumbu, dan paket masak dari petani Sleman–Jogja.
-              Pesan pagi, antar 1–2 jam.{" "}
+              Pesan pagi, sampai sebelum dapur tutup.{" "}
               <span className="font-semibold text-foreground">
                 Mulai {formatPrice(5000)}.
               </span>
@@ -125,17 +124,6 @@ export function MarketplaceHome() {
                 <Link href="#paket">Lihat paket masak</Link>
               </Button>
             </div>
-
-            <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
-              <li className="flex items-center gap-1.5">
-                <CheckIcon className="size-4 text-primary" />
-                Gratis ongkir di atas {formatPrice(freeShippingMin)}
-              </li>
-              <li className="flex items-center gap-1.5">
-                <CheckIcon className="size-4 text-primary" />
-                Kode {vouchers[0].code} potong {vouchers[0].percent}%
-              </li>
-            </ul>
 
             <dl className="mt-auto grid grid-cols-3 gap-4 border-t border-border pt-5 lg:mt-10">
               <div>
@@ -172,26 +160,13 @@ export function MarketplaceHome() {
                 sizes="(min-width: 1024px) 55vw, 100vw"
                 className="zoom h-full w-full object-cover"
               />
-              <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-4">
-                <Badge variant="secondary" className="bg-background">
-                  Pagi ini di pasar
-                </Badge>
-                <Badge variant="secondary" className="bg-background">
-                  Panen 04.30
-                </Badge>
-              </div>
             </div>
 
             <Card
               id="promo"
               className="absolute inset-x-4 bottom-4 z-10 gap-1 rounded-2xl border-border bg-background p-4 shadow-[0_24px_50px_-25px_rgba(16,36,28,0.45)] ring-0 lg:inset-x-6 lg:bottom-6"
             >
-              <div className="flex items-center justify-between gap-3">
-                <p className="font-semibold">Harga pagi ini</p>
-                <Badge variant="secondary">
-                  {Math.min(3, board.length)} pilihan
-                </Badge>
-              </div>
+              <p className="font-semibold">Harga pagi ini</p>
               <ul className="mt-1 divide-y divide-border">
                 {board.slice(0, 3).map((product) => (
                   <li key={product.id}>
@@ -326,7 +301,6 @@ export function MarketplaceHome() {
               <div className="mt-4 flex flex-wrap gap-2">
                 <Badge variant="butter">{seasonal.length} pilihan musim</Badge>
                 <Badge variant="outline">Diperbarui 06.00 WIB</Badge>
-                <Badge variant="outline">Antar 1–2 jam</Badge>
               </div>
             </div>
             <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
