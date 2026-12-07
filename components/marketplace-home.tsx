@@ -17,6 +17,7 @@ import {
 } from "@/lib/catalog";
 import { useLocation } from "@/components/location";
 import { scrollToId } from "@/lib/utils";
+import { assetPath } from "@/lib/site";
 import { useCart } from "@/components/cart";
 import { useSearch } from "@/components/search";
 import { ArrowRightIcon, CheckIcon, PlusIcon } from "@/components/icons";
@@ -161,7 +162,7 @@ export function MarketplaceHome() {
           <div className="relative min-h-[440px] lg:min-h-0">
             <div className="absolute inset-0 overflow-hidden rounded-[32px] bg-muted">
               <Image
-                src="/images/kangkung-1600.webp"
+                src={assetPath("/images/kangkung-1600.webp")}
                 width={1200}
                 height={900}
                 alt="Sayur segar di pasar pagi"
@@ -203,7 +204,7 @@ export function MarketplaceHome() {
                     >
                       <span className="size-8 shrink-0 overflow-hidden rounded-lg bg-muted">
                         <Image
-                          src={product.thumb}
+                          src={assetPath(product.thumb)}
                           alt=""
                           width={160}
                           height={160}
@@ -282,7 +283,7 @@ export function MarketplaceHome() {
                   >
                     <span className="block overflow-hidden rounded-lg bg-paper">
                       <Image
-                        src={item.image}
+                        src={assetPath(item.image)}
                         alt=""
                         width={900}
                         height={700}
@@ -419,7 +420,7 @@ export function MarketplaceHome() {
                       >
                         <span className="relative block aspect-[4/3] w-full overflow-hidden bg-muted">
                           <Image
-                            src={product.image}
+                            src={assetPath(product.image)}
                             alt={product.name}
                             width={900}
                             height={900}
@@ -541,7 +542,7 @@ export function MarketplaceHome() {
                   >
                     <span className="relative block overflow-hidden rounded-lg bg-surface">
                       <Image
-                        src={product.image}
+                        src={assetPath(product.image)}
                         alt={product.name}
                         width={900}
                         height={900}
@@ -635,7 +636,7 @@ export function MarketplaceHome() {
                   <Link href={`/toko/${seller.slug}`}>
                     <span className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-line bg-surface">
                       <Image
-                        src={seller.image}
+                        src={assetPath(seller.image)}
                         alt=""
                         width={160}
                         height={160}

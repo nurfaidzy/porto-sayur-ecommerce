@@ -8,7 +8,7 @@ import { SearchProvider } from "@/components/search";
 import { SiteHeader } from "@/components/site-header";
 import { StructuredData } from "@/components/structured-data";
 import { formatPrice, freeShippingMin, minOrder } from "@/lib/catalog";
-import { site } from "@/lib/site";
+import { assetPath, site } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 
 const faq = [
@@ -103,7 +103,7 @@ export default function Home() {
                     Promo
                   </a>
                   <a
-                    href="/images/CREDITS.md"
+                    href={assetPath("/images/CREDITS.md")}
                     className="inline-flex min-h-11 items-center hover:text-ink"
                   >
                     Kredit foto

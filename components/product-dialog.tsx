@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   formatPrice,
   productPrice,
@@ -26,6 +27,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
+import { assetPath } from "@/lib/site";
 
 const MAX_QTY = 99;
 
@@ -78,13 +80,13 @@ function ProductDetail({
           <DialogDescription className="sr-only">
             {product.note}
           </DialogDescription>
-          <a
+          <Link
             href={`/toko/${seller.slug}`}
             className="mt-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
           >
             {seller.name}
             <ChevronRightIcon className="size-4" />
-          </a>
+          </Link>
         </div>
         <DialogClose asChild>
           <Button
@@ -100,7 +102,7 @@ function ProductDetail({
 
       <div className="min-h-0 bg-muted">
         <Image
-          src={product.image}
+          src={assetPath(product.image)}
           alt={product.name}
           width={900}
           height={900}
@@ -227,7 +229,7 @@ function ProductDetail({
                   >
                     <span className="size-12 shrink-0 overflow-hidden rounded-lg bg-muted">
                       <Image
-                        src={pair.thumb}
+                        src={assetPath(pair.thumb)}
                         alt=""
                         width={160}
                         height={160}

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   formatPrice,
@@ -11,6 +12,7 @@ import {
 import { useCart } from "@/components/cart";
 import { MinusIcon, PlusIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { assetPath } from "@/lib/site";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
@@ -41,7 +43,7 @@ export function ProductCard({
             className="h-auto w-full scroll-mt-24 rounded-lg p-0 hover:bg-transparent"
           >
             <Image
-              src={product.image}
+              src={assetPath(product.image)}
               alt={product.name}
               width={900}
               height={900}
@@ -165,7 +167,7 @@ export function ProductCard({
           {product.note}
         </p>
         {showSeller ? (
-          <a
+          <Link
             href={`/toko/${seller.slug}`}
             className="flex min-h-11 max-w-full items-center text-xs text-mute hover:text-primary hover:underline hover:underline-offset-4"
           >
@@ -173,7 +175,7 @@ export function ProductCard({
               {seller.name}
               <span className="hidden sm:inline"> · {seller.area}</span>
             </span>
-          </a>
+          </Link>
         ) : null}
         <p className="mt-auto flex items-baseline gap-2 pt-2 text-base font-bold tabular-nums">
           {formatPrice(price)}

@@ -44,6 +44,27 @@ python3 -m http.server 4173 -d out   # cek hasil export
 
 Tidak ada backend, database, auth, pembayaran, atau API WhatsApp. Build statis di-deploy dari folder `out/`.
 
+## Deploy — GitHub Pages
+
+Target: **https://nurfaidzy.github.io/porto-sayur-ecommerce/**
+
+- Workflow: `.github/workflows/pages.yml` — build `pnpm build`, upload `out/` sebagai Pages artifact.
+- Build GitHub Pages memakai `NEXT_PUBLIC_BASE_PATH=/porto-sayur-ecommerce` dan `NEXT_PUBLIC_SITE_URL=https://nurfaidzy.github.io/porto-sayur-ecommerce`.
+- Aktifkan sekali di **GitHub → Settings → Pages → Source: GitHub Actions**.
+- `out/.nojekyll` ditambahkan workflow agar folder `_next` tidak diabaikan Jekyll.
+- Setiap push ke `master` langsung menjadi deployment production. Tidak ada preview deployment terpisah di GitHub Pages.
+
+Untuk preview lokal dengan sub-path:
+
+```bash
+NEXT_PUBLIC_BASE_PATH=/porto-sayur-ecommerce \
+NEXT_PUBLIC_SITE_URL=https://nurfaidzy.github.io/porto-sayur-ecommerce \
+pnpm build
+```
+
+Jika memakai custom domain (mis. `pasar-pagi.nurf.my.id`), kosongkan `NEXT_PUBLIC_BASE_PATH`, set `NEXT_PUBLIC_SITE_URL` ke domain tersebut, dan tambahkan `public/CNAME` sesuai domain.
+
+
 ## Struktur
 
 ```text

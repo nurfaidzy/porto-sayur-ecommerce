@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/lib/site";
+import { assetPath, site } from "@/lib/site";
 
 export const dynamic = "force-static";
 
@@ -9,13 +9,13 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: site.name,
     description:
       "Kebutuhan dapur dari petani dan toko Sleman–Jogja. Antar kurir instan atau penjual.",
-    start_url: "/",
+    start_url: `${site.basePath}/`,
     display: "standalone",
     background_color: "#ffffff",
     theme_color: "#ffffff",
     icons: [
-      { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
-      { src: "/apple-icon.png", sizes: "180x180", type: "image/png" },
+      { src: assetPath("/icon.svg"), sizes: "any", type: "image/svg+xml" },
+      { src: assetPath("/apple-icon.png"), sizes: "180x180", type: "image/png" },
     ],
   };
 }

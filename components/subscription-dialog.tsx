@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { scrollToId } from "@/lib/utils";
+import { assetPath } from "@/lib/site";
 import {
   clearFieldError,
   setFieldError,
@@ -171,7 +172,7 @@ export function SubscriptionDialog({
                       >
                         <span className="size-10 shrink-0 overflow-hidden rounded-lg bg-muted">
                           <Image
-                            src={product.thumb}
+                            src={assetPath(product.thumb)}
                             alt=""
                             width={160}
                             height={160}

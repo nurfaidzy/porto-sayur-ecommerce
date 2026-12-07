@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { scrollToId } from "@/lib/utils";
+import { assetPath } from "@/lib/site";
 import {
   clearFieldError,
   setFieldError,
@@ -271,7 +272,7 @@ export function CartSheet() {
                             <li key={product.id} className="flex gap-3 py-3">
                               <div className="size-14 shrink-0 overflow-hidden rounded-md border border-line">
                                 <Image
-                                  src={product.thumb}
+                                  src={assetPath(product.thumb)}
                                   alt={product.name}
                                   width={200}
                                   height={200}
@@ -448,7 +449,7 @@ export function CartSheet() {
                         >
                           <span className="size-10 shrink-0 overflow-hidden rounded-lg bg-surface">
                             <Image
-                              src={product.thumb}
+                              src={assetPath(product.thumb)}
                               alt=""
                               width={160}
                               height={160}

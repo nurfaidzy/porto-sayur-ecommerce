@@ -15,15 +15,15 @@ export const metadata: Metadata = {
   title: `${site.name} — Kebutuhan dapur dari petani & toko Jogja`,
   description:
     "Sayur, bumbu, dan alat dapur dari petani serta toko Sleman–Jogja. Satu keranjang, antar kurir instan atau penjual sendiri. Mulai Rp5.000.",
-  alternates: { canonical: "/" },
+  alternates: { canonical: site.url },
   openGraph: {
     type: "website",
     locale: "id_ID",
     siteName: site.name,
-    url: "/",
+    url: site.url,
     images: [
       {
-        url: "/og.jpg",
+        url: `${site.url}/og.jpg`,
         width: 1200,
         height: 630,
         alt: "Pasar Pagi — kebutuhan dapur dari petani dan toko Sleman–Jogja",
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    images: ["/og.jpg"],
+    images: [`${site.url}/og.jpg`],
   },
   other: {
     "page-type": "product",
